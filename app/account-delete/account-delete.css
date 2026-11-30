@@ -1,0 +1,211 @@
+/* /account-delete 전용 스타일 — 모든 선택자는 .ad-root 아래로 한정 */
+.ad-root {
+  box-sizing: border-box;
+  width: 100%;
+  align-self: stretch;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #04101c;
+  color: #dff4ff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ad-root *,
+.ad-root *::before,
+.ad-root *::after {
+  box-sizing: border-box;
+}
+.ad-root a {
+  color: #6dffe4;
+}
+.ad-root .ad-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px clamp(14px, 4vw, 24px);
+  border-bottom: 1px solid rgba(63, 230, 255, 0.28);
+  background: rgba(6, 18, 32, 0.9);
+}
+.ad-root .ad-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e8fbff;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+.ad-root .ad-lang {
+  display: inline-flex;
+  border: 1px solid rgba(63, 230, 255, 0.28);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ad-root .ad-lang button {
+  min-height: 36px;
+  padding: 6px 12px;
+  background: transparent;
+  color: #dff4ff;
+  border: 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ad-root .ad-lang button.on {
+  background: rgba(63, 230, 255, 0.2);
+  color: #6dffe4;
+}
+.ad-root .ad-main {
+  flex: 1;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px clamp(14px, 4vw, 24px) 40px;
+}
+.ad-root h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 6vw, 30px);
+  line-height: 1.3;
+  color: #fff;
+}
+.ad-root h2 {
+  margin: 28px 0 8px;
+  font-size: clamp(16px, 4.4vw, 19px);
+  color: #6dffe4;
+}
+.ad-root p,
+.ad-root li {
+  margin: 0 0 8px;
+}
+.ad-root ul {
+  margin: 0 0 8px;
+  padding-left: 22px;
+}
+.ad-root .ad-meta {
+  color: #5a7aaa;
+  font-size: 13px;
+}
+.ad-root .ad-note {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(63, 230, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(6, 18, 32, 0.7);
+}
+.ad-root .ad-footer {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border-top: 1px solid rgba(63, 230, 255, 0.28);
+  font-size: 13px;
+}
+.ad-root .ad-del-card {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid rgba(63, 230, 255, 0.28);
+  border-radius: 16px;
+  background: rgba(6, 18, 32, 0.75);
+}
+.ad-root .ad-del-wallet {
+  margin: 0 0 12px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 16px;
+  color: #fff;
+}
+.ad-root .ad-del-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.ad-root .ad-del-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+}
+.ad-root .ad-del-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  background: #dc2626;
+}
+.ad-root .ad-del-btn:disabled {
+  background: #1a2a3a;
+  color: #4a6a8a;
+  cursor: not-allowed;
+}
+.ad-root .ad-del-btn.secondary {
+  background: transparent;
+  border: 1px solid rgba(63, 230, 255, 0.28);
+  color: #dff4ff;
+}
+.ad-root .ad-del-btn.connect {
+  background: linear-gradient(180deg, #8bffea, #4fe3cc);
+  color: #04202a;
+}
+.ad-root .ad-del-msg {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.ad-root .ad-del-msg.ok {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #bbf7d0;
+}
+.ad-root .ad-del-msg.err {
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+.ad-root .ad-del-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+}
+.ad-root .ad-del-modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 20px;
+  border: 1px solid rgba(63, 230, 255, 0.28);
+  border-radius: 16px;
+  background: #0b1a2a;
+}
+.ad-root .ad-del-modal h2 {
+  margin-top: 0;
+  color: #fff;
+}
+.ad-root .ad-del-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  margin-top: 16px;
+}
+@media (min-width: 420px) {
+  .ad-root .ad-del-actions {
+    flex-direction: row;
+  }
+  .ad-root .ad-del-actions .ad-del-btn {
+    flex: 1;
+  }
+}
