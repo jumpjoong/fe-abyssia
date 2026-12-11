@@ -5,6 +5,7 @@ import MiningScreen from "./(miningScreen)/page";
 import ShopScreen from "./shopScreen/page";
 import { useGameStore } from "@/store/useGameStore";
 import "../styles/main.css";
+import AppLaunchPopup from "@/components/AppLaunchPopup";
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState("HOME");
@@ -111,6 +112,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <AppLaunchPopup enabled={isDataLoaded && (isFading || !showIntro)} />
     </div>
   );
 }
