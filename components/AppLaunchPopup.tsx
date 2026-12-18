@@ -3,51 +3,26 @@
 import { useEffect, useState } from "react";
 
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.abyssia";
-const SESSION_KEY = "abyssia_app_popup_closed";
-const LATER_KEY = "abyssia_app_popup_later_at";
-const LATER_MS = 24 * 60 * 60 * 1000;
-
-function shouldShow() {
-  if (new URLSearchParams(window.location.search).get("popup") === "1") return true;
-  try {
-    if (sessionStorage.getItem(SESSION_KEY)) return false;
-    const later = Number(localStorage.getItem(LATER_KEY));
-    if (later && Date.now() - later < LATER_MS) return false;
-  } catch {
-    /* 저장소 접근 불가 시 그냥 표시 */
-  }
-  return true;
-}
-
-// 이미지(1199x1312) 대비 % 좌표
+// 이미지(792x1188) 대비 % 좌표
 const AREAS = {
-  download: { left: "18.5%", top: "83.5%", width: "63%", height: "11%" },
+  close: { left: "88.4%", top: "0.3%", width: "10.1%", height: "6.7%" },
+  download: { left: "11.6%", top: "78.9%", width: "76.8%", height: "10.7%" },
+  later: { left: "40.4%", top: "91.3%", width: "19.2%", height: "4.2%" },
 } as const;
 
 export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }) {
   const [dismissed, setDismissed] = useState(false);
   // enabled는 클라이언트에서 메인 진입 시에만 true가 되므로 window 접근 안전
-  const open = enabled && !dismissed && shouldShow();
+  // 메인 진입 때마다 항상 표시 (닫아도 다음 진입 시 다시 뜸)
+  const open = enabled && !dismissed;
 
   // 이미지를 미리 받아 두어 표시 즉시 그려지게 함
   useEffect(() => {
     const img = new Image();
-    img.src = "/app-launch-popup-v2.jpg";
+    img.src = "/app-launch-popup.webp";
   }, []);
 
-  const close = () => {
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {}
-    setDismissed(true);
-  };
-
-  const later = () => {
-    try {
-      localStorage.setItem(LATER_KEY, String(Date.now()));
-    } catch {}
-    setDismissed(true);
-  };
+  const close = () => setDismissed(true);
 
   const download = () => {
     window.open(PLAY_URL, "_blank", "noopener,noreferrer");
@@ -94,48 +69,26 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
         onClick={(e) => e.stopPropagation()}
         style={{
           position: "relative",
-          width: "min(92vw, 480px, calc(80vh * 1199 / 1312))",
+          aspectRatio: "792 / 1188",
+          width: "min(90vw, 420px, calc(90vh * 792 / 1188))",
         }}
       >
-        <div style={{ position: "relative" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/app-launch-popup-v2.jpg"
+          src="/app-launch-popup.webp"
           alt="ABYSSIA 앱 구글 플레이스토어 런칭"
           draggable={false}
-          style={{ display: "block", width: "100%", height: "auto", borderRadius: 16 }}
+          style={{ display: "block", width: "100%", height: "100%" }}
         />
-        <button
-          type="button"
-          aria-label="닫기"
-          onClick={close}
-          style={{
-            position: "absolute", top: 8, right: 8, width: 36, height: 36,
-            borderRadius: "50%", border: "1px solid rgba(255,215,120,0.8)",
-            background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 20,
-            lineHeight: "34px", cursor: "pointer", padding: 0,
-          }}
-        >
-          ✕
-        </button>
+        <button type="button" aria-label="닫기" onClick={close} style={area(AREAS.close)} />
         <button
           type="button"
           aria-label="Google Play에서 ABYSSIA 다운로드"
           onClick={download}
           style={area(AREAS.download)}
         />
-        </div>
-        <button
-          type="button"
-          onClick={later}
-          style={{
-            display: "block", margin: "12px auto 0", background: "transparent",
-            border: 0, color: "rgba(255,255,255,0.85)", fontSize: 15,
-            textDecoration: "underline", cursor: "pointer",
-          }}
-        >
-          나중에 보기
-        </button>
+        {/* 이미지의 "나중에 보기": 숨김 기간 없이 팝업만 닫음 */}
+        <button type="button" aria-label="나중에 보기" onClick={close} style={area(AREAS.later)} />
       </div>
     </div>
   );
