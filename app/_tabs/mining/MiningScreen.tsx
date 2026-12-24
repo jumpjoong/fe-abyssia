@@ -5,15 +5,11 @@ import { useAppKitAccount } from "@reown/appkit/react";
 import "@/styles/tabs/mining.scss";
 import { useGameStore } from "@/store/useGameStore";
 import TreasureBox from "@/app/_tabs/mining/TreasureBox";
-import { PickaxeIcon } from "@/components/icons";
-import { useAnyMiningDone } from "@/app/_tabs/mining/useAnyMiningDone";
 import { TREASURE_DATA } from "@/config/mining";
 import { findResourceByType } from "@/config/resources";
 import { useT } from "@/i18n/useT";
 import { apiPost } from "@/utils/api";
-
-// useAnyMiningDone 의 effect 의존성이 흔들리지 않도록 모듈 상수로 둔다
-const DURATIONS = TREASURE_DATA.map(item => item.duration);
+import { isBoxReady, resyncState } from "@/utils/syncState";
 
 type ClaimedItem = { type: string; amount: number };
 
@@ -21,40 +17,71 @@ export default function MiningScreen() {
   const { t, lang } = useT();
   const { isConnected, address } = useAppKitAccount();
 
-  const {
-    startTimes,
-    setStartTimes,
-    updateStartTime,
-    setResources,
-    setServerTimeOffset,
-    serverTimeOffset,
-  } = useGameStore();
+  const startTimes = useGameStore(s => s.startTimes);
+  const serverTimeOffset = useGameStore(s => s.serverTimeOffset);
+  const updateStartTime = useGameStore(s => s.updateStartTime);
+  const setResources = useGameStore(s => s.setResources);
 
-  const [claimModal, setClaimModal] = useState<{
-    isOpen: boolean;
-    items: ClaimedItem[];
-  }>({ isOpen: false, items: [] });
-  const [claimingAll, setClaimingAll] = useState(false);
-  const claimingAllRef = useRef(false);
+  const [claimModal, setClaimModal] = useState<ClaimedItem[] | null>(null);
+  const claimingRef = useRef<Set<number>>(new Set());
+  const [busy, setBusy] = useState<boolean[]>(() =>
+    Array(TREASURE_DATA.length).fill(false),
+  );
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const anyDone = useAnyMiningDone(DURATIONS);
+  const showNotice = (msg: string) => {
+    setNotice(msg);
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => setNotice(null), 2800);
+  };
+  useEffect(
+    () => () => {
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    },
+    [],
+  );
+  const setBoxBusy = (idx: number, v: boolean) =>
+    setBusy(prev => prev.map((b, i) => (i === idx ? v : b)));
 
-  // 폭죽 이벤트
+  // 현재 활성 지갑 (요청 진행 중 계정이 바뀌었는지 판단용)
+  const addressRef = useRef(address);
+  useEffect(() => {
+    addressRef.current = address;
+  }, [address]);
+  const isStaleFor = (wallet: string) =>
+    addressRef.current?.toLowerCase() !== wallet.toLowerCase();
+
+  // 탭 진입(포커스) 시 서버 상태 재동기화 (10초 스로틀)
+  useEffect(() => {
+    if (!address) return;
+    resyncState(address, {
+      isStale: () => addressRef.current?.toLowerCase() !== address.toLowerCase(),
+    });
+  }, [address]);
+
+  // 브라우저 탭이 다시 보이면(앱의 포그라운드 복귀) 타이머 재계산
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible")
+        useGameStore.getState().bumpResume();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  // 폭죽 (앱 Confetti 가 포팅해 온 원본 canvas-confetti 설정)
   const triggerJackpotEffect = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    // canvas-confetti 는 폭죽이 필요한 시점에 처음 로드한다 (초기 번들/컴파일 제외)
     const confetti = (await import("canvas-confetti")).default;
-
     const myConfetti = confetti.create(canvas, {
       resize: true,
       useWorker: false,
     });
     const duration = 2.5 * 1000;
     const animationEnd = Date.now() + duration;
-
     const interval = setInterval(() => {
       const timeLeft = animationEnd - Date.now();
       if (timeLeft <= 0) {
@@ -78,92 +105,70 @@ export default function MiningScreen() {
   };
 
   const handleReward = async (idx: number) => {
-    if (!isConnected) return alert(t("alert.login"));
+    if (!isConnected || !address) return alert(t("alert.login"));
+    if (claimingRef.current.has(idx)) return;
 
     const sTime = startTimes[idx];
     if (sTime) {
-      const serverNow = Date.now() + serverTimeOffset;
-      const passed = (serverNow - sTime) / 1000;
-      const prog = (passed / TREASURE_DATA[idx].duration) * 100;
-      if (prog < 100) return alert(t("alert.mining"));
+      const passed = (Date.now() + serverTimeOffset - sTime) / 1000;
+      if ((passed / TREASURE_DATA[idx].duration) * 100 < 100)
+        return alert(t("alert.mining"));
     }
 
+    const wallet = address;
+    claimingRef.current.add(idx);
+    setBoxBusy(idx, true);
     try {
       const res = await apiPost("/api/game/claim", {
-        wallet: address,
+        wallet,
         boxIndex: idx,
       });
-
       const data = await res.json();
-      if (!res.ok) return alert(data.message || t("alert.claimFail"));
+      if (isStaleFor(wallet)) return; // 요청 중 계정이 바뀜 -> 응답 폐기
+      if (!res.ok) {
+        // 서버 상태와 어긋났을 수 있음(다른 기기에서 수령) -> 즉시 재동기화
+        await resyncState(wallet, {
+          force: true,
+          isStale: () => isStaleFor(wallet),
+        });
+        if (isStaleFor(wallet)) return;
+        if (!isBoxReady(idx)) return showNotice(t("alert.claimedElsewhere"));
+        return alert(data.message || t("alert.claimFail"));
+      }
 
-      setClaimModal({
-        isOpen: true,
-        items: [{ type: data.reward.type, amount: data.reward.amount }],
-      });
-      triggerJackpotEffect();
       setResources(data.resources);
       updateStartTime(idx, data.nextStartTime);
-    } catch {
-      alert(t("alert.server"));
-    }
-  };
 
-  // 완료된 모든 박스를 한 번에 수령
-  const handleClaimAll = async () => {
-    if (!isConnected) return alert(t("alert.login"));
-    if (claimingAllRef.current) return; // 중복 요청 방지
-
-    claimingAllRef.current = true;
-    setClaimingAll(true);
-    try {
-      // 박스 인덱스는 보내지 않는다 — 서버가 100% 완료된 박스만 골라 수령한다
-      const res = await apiPost("/api/game/claim-all", {
-        wallet: address,
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 409) return alert(t("alert.nothingToClaim"));
-      if (!res.ok || !data.success)
-        return alert(data.message || t("alert.claimFail"));
-
-      setResources(data.resources);
-      setStartTimes(data.startTimes);
-      setServerTimeOffset(data.serverNow - Date.now());
-      setClaimModal({
-        isOpen: true,
-        items: (data.claimed as ClaimedItem[]).map(c => ({
-          type: c.type,
-          amount: c.amount,
-        })),
-      });
+      setClaimModal([{ type: data.reward.type, amount: data.reward.amount }]);
       triggerJackpotEffect();
     } catch {
       alert(t("alert.server"));
     } finally {
-      claimingAllRef.current = false;
-      setClaimingAll(false);
+      claimingRef.current.delete(idx);
+      setBoxBusy(idx, false);
     }
   };
 
-  // 최신 handleReward를 ref로 들고 있다가 안정적인 콜백으로 전달 (TreasureBox memo 유지)
+  // 최신 handleReward 를 ref 로 들고 있다가 안정적인 콜백으로 전달 (TreasureBox memo 유지)
   const handleRewardRef = useRef(handleReward);
   useEffect(() => {
     handleRewardRef.current = handleReward;
   });
   const onClaim = useCallback((i: number) => handleRewardRef.current(i), []);
 
-  const claimAllDisabled = !isConnected || !anyDone || claimingAll;
-
   return (
     <div className="mining-screen">
       <canvas ref={canvasRef} className="confetti-canvas" />
 
-      <h1 className="screen-title">{t("mining.title")}</h1>
-      <p className="screen-subtitle">{t("mining.subtitle")}</p>
+      <div className="mining-title">
+        <h1 className="screen-title">{t("mining.title")}</h1>
+        <p className="screen-subtitle">{t("mining.subtitle")}</p>
+      </div>
 
       {/* 돔/고래 배경 아트가 보이도록 비워 두는 영역 */}
       <div className="mining-spacer" />
+
+      {notice && <div className="mining-notice">{notice}</div>}
 
       <section className="mining-panel">
         {TREASURE_DATA.map((item, index) => (
@@ -173,49 +178,38 @@ export default function MiningScreen() {
             name={item.name}
             startTime={startTimes[index]}
             duration={item.duration}
+            busy={busy[index]}
             onClaim={onClaim}
           />
         ))}
       </section>
 
-      <div className="claim-all-wrap">
-        <button
-          type="button"
-          className="claim-all-btn"
-          disabled={claimAllDisabled}
-          onClick={handleClaimAll}
-        >
-          <PickaxeIcon className="claim-all-icon" />
-          <span>{t("mining.claimAll")}</span>
-        </button>
-      </div>
-      <p className="claim-all-hint">{t("mining.claimAllHint")}</p>
-
-      {/* 광고 영역: 여기에 광고가 들어갈 예정 (현재는 높이만 확보한 빈 슬롯) */}
-      <div className="ad-slot" id="ad-slot-main" />
-
-      {claimModal.isOpen && (
+      {claimModal && (
         <div className="claim-modal-overlay">
           <div className="claim-modal">
             <h2>{t("modal.congrats")}</h2>
             <ul className="claim-list">
-              {claimModal.items.map((item, i) => {
+              {claimModal.map((item, i) => {
                 const cfg = findResourceByType(item.type);
                 return (
                   <li key={`${item.type}-${i}`} className="claim-item">
                     <span>+{item.amount}g</span>
-                    {cfg && <img src={cfg.icon} width={20} height={20} alt="" />}
+                    {cfg && <img src={cfg.icon} width={22} height={22} alt="" />}
                     <span>{cfg ? cfg.name[lang] : item.type}</span>
                   </li>
                 );
               })}
             </ul>
-            <button
-              onClick={() => setClaimModal({ ...claimModal, isOpen: false })}
-            >
-              {t("common.ok")}
-            </button>
+            <button onClick={() => setClaimModal(null)}>{t("common.ok")}</button>
           </div>
+        </div>
+      )}
+
+      {/* 미연결 게이트: 채굴 콘텐츠 영역만 덮는다 (탭바/헤더는 항상 사용 가능) */}
+      {!isConnected && (
+        <div className="connect-gate">
+          <h2>{t("connect.title")}</h2>
+          <p>{t("connect.desc")}</p>
         </div>
       )}
     </div>

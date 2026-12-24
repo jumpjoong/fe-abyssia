@@ -21,6 +21,9 @@ interface GameState {
   setServerTimeOffset: (offset: number) => void;
   isLoading: boolean;
   setIsLoading: (loading: boolean) => void;
+  /** 탭 복귀/재동기화마다 증가 — 타이머 훅이 재계산하는 트리거 */
+  resumeNonce: number;
+  bumpResume: () => void;
 }
 
 export const useGameStore = create<GameState>(set => ({
@@ -29,6 +32,7 @@ export const useGameStore = create<GameState>(set => ({
   isDataLoaded: false,
   serverTimeOffset: 0,
   isLoading: true,
+  resumeNonce: 0,
 
   setStartTimes: times => set({ startTimes: times }),
 
@@ -46,4 +50,6 @@ export const useGameStore = create<GameState>(set => ({
   setServerTimeOffset: offset => set({ serverTimeOffset: offset }),
 
   setIsLoading: loaded => set({ isLoading: loaded }),
+
+  bumpResume: () => set(s => ({ resumeNonce: s.resumeNonce + 1 })),
 }));

@@ -15,6 +15,7 @@ const Gauge = memo(function Gauge({
     children?: ReactNode;
   }) {
     const serverTimeOffset = useGameStore(state => state.serverTimeOffset);
+    const resumeNonce = useGameStore(state => state.resumeNonce);
     const [now, setNow] = useState(() => Date.now() + serverTimeOffset);
 
     useEffect(() => {
@@ -44,7 +45,7 @@ const Gauge = memo(function Gauge({
       }, 250);
 
       return () => clearInterval(timer);
-    }, [startTime, duration, serverTimeOffset]);
+    }, [startTime, duration, serverTimeOffset, resumeNonce]);
 
     const passed = startTime ? Math.max(0, (now - startTime) / 1000) : 0;
     const prog = startTime ? Math.min((passed / duration) * 100, 100) : 0;

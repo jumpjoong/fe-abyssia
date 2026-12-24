@@ -7,6 +7,8 @@ export const en = {
   "header.connectWallet": "Connect Wallet",
   "header.language": "Language",
   "loading.sync": "Syncing data...",
+  "connect.title": "Log in to start",
+  "connect.desc": "Tap My Wallet at the top right to log in.",
 
   // 탭바
   "tab.mining": "Mining",
@@ -17,7 +19,7 @@ export const en = {
   // 채굴
   "mining.title": "Deep-Sea Mining",
   "mining.subtitle": "Mine rare resources at the deep-sea base!",
-  "mining.claim": "Claim",
+  "mining.claim": "Mine",
   "mining.claimAll": "Claim All",
   "mining.claimBox": "Claim {name}",
   "alert.login": "Please log in first!",
@@ -25,6 +27,7 @@ export const en = {
   "alert.claimFail": "Failed to claim reward!",
   "alert.server": "Failed to connect to server",
   "alert.nothingToClaim": "Nothing to claim.",
+  "alert.claimedElsewhere": "Already claimed on another device.",
   "mining.claimAllHint": "Only completed boxes are claimed",
   "modal.congrats": "Congratulations!",
 
@@ -93,6 +96,8 @@ export const ko: Record<DictKey, string> = {
   "header.connectWallet": "지갑 연결",
   "header.language": "언어",
   "loading.sync": "데이터 동기화 중...",
+  "connect.title": "로그인이 필요해요",
+  "connect.desc": "오른쪽 위 My Wallet을 눌러 로그인하세요",
 
   "tab.mining": "채굴",
   "tab.resources": "자원 보유량",
@@ -101,7 +106,7 @@ export const ko: Record<DictKey, string> = {
 
   "mining.title": "심해 자원 채굴",
   "mining.subtitle": "심해 기지에서 희귀 자원을 채굴하세요!",
-  "mining.claim": "수령",
+  "mining.claim": "채굴",
   "mining.claimAll": "일괄 수령",
   "mining.claimBox": "{name} 수령",
   "alert.login": "먼저 로그인해 주세요!",
@@ -109,6 +114,7 @@ export const ko: Record<DictKey, string> = {
   "alert.claimFail": "보상 수령에 실패했습니다!",
   "alert.server": "서버에 연결할 수 없습니다",
   "alert.nothingToClaim": "수령할 보상이 없습니다.",
+  "alert.claimedElsewhere": "다른 기기에서 이미 수령됐어요",
   "mining.claimAllHint": "완료된 박스만 수령됩니다",
   "modal.congrats": "축하합니다!",
 

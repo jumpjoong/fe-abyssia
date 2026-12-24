@@ -6,9 +6,83 @@ canvas {
   z-index: $z-confetti;
 }
 
+// 앱 MiningScreen 과 같은 배치: 타이틀 84 + 가변 여백 + 패널 + 하단 배너 자리 64.
+// 앱은 onLayout 높이(areaH)로 캡슐 크기를 계산하므로, 웹은 컨테이너 쿼리 단위
+// (cqw=보드 폭, cqh=콘텐츠 영역 높이)로 같은 식을 CSS 로 옮긴다.
 .mining-screen {
+  --title-h: 84px; // 앱 TITLE_H
+  --banner-h: 64px; // 앱 BANNER_H
   position: relative;
-  padding: 8px 16px 20px;
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 var(--banner-h);
+  overflow-y: auto; // 아주 낮은 화면 폴백
+  overflow-x: hidden;
+}
+
+// 앱 ScreenTitle: 고정 높이 84, padding 6/20/8, 제목 30px, 부제 14px(mt 4)
+.mining-title {
+  flex: none;
+  height: var(--title-h);
+  box-sizing: border-box;
+  padding: 6px 20px 8px;
+
+  .screen-title {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .screen-subtitle {
+    margin-top: 4px;
+  }
+}
+
+// 수령 안내 토스트 (앱 notice)
+.mining-notice {
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: rgba(6, 18, 32, 0.9);
+  border: 1px solid teal(0.25);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+// 미연결 게이트 (앱 ConnectGate)
+.connect-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  text-align: center;
+  background: rgba(4, 16, 30, 0.82);
+
+  h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: $ice;
+  }
 }
 
 // 폭죽 캔버스: 화면 전체를 덮되 클릭은 통과
@@ -20,7 +94,8 @@ canvas {
 
 // 제목과 패널 사이 — 돔/고래 아트가 보이는 여백
 .mining-spacer {
-  height: clamp(70px, 13dvh, 130px);
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 // ── 박스 3x2 패널 ──
@@ -31,6 +106,17 @@ canvas {
   gap: 10px 8px;
   padding: 12px 10px 14px;
   backdrop-filter: blur(3px);
+  flex: none;
+  margin: 0 16px;
+  // 앱 계산식: cellW = (패널폭 - 2 - 20 - 16) / 3, 패널폭 = 보드폭 - 32
+  --cell-w: calc((100cqw - 32px - 2px - 20px - 16px) / 3);
+  // maxCapsH = (영역높이 - 타이틀 - 배너 - 2 - 12 - 14 - 10) / 2 - 39
+  --max-caps-h: calc((100cqh - var(--title-h) - var(--banner-h) - 38px) / 2 - 39px);
+  // capsW = max(40, min(cellW*.74*190/169, maxCapsH)) * 169/190  (px 기준)
+  --capsule-w: max(
+    calc(40px * 169 / 190),
+    min(calc(var(--cell-w) * 0.74), calc(var(--max-caps-h) * 169 / 190))
+  );
 }
 
 .box-cell {
@@ -42,7 +128,7 @@ canvas {
 
 // 캡슐은 셀 중앙에 배치 (position: relative 는 MiningCapsule.module.scss 의 absolute 자식 기준)
 .capsule-slot {
-  --capsule-w: 74%;
+  width: var(--capsule-w);
   position: relative;
   margin: 0 auto;
 }

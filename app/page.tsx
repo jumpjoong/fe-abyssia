@@ -5,8 +5,7 @@ import { useAppKitAccount } from "@reown/appkit/react";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import { useBalance } from "wagmi";
 import dynamic from "next/dynamic";
-// 숨김(2026-11-25): 채굴 탭 — 웹 작업 재개 시 주석 해제
-// import MiningScreen from "@/app/_tabs/mining/MiningScreen";
+import MiningScreen from "@/app/_tabs/mining/MiningScreen";
 import ExchangeScreen from "@/app/_tabs/exchange/ExchangeScreen";
 import AppHeader from "@/components/AppHeader";
 import AppLaunchPopup from "@/components/AppLaunchPopup";
@@ -17,6 +16,7 @@ import { useGameStore } from "@/store/useGameStore";
 import { useLangStore } from "@/store/useLangStore";
 import { useT } from "@/i18n/useT";
 import { apiPost } from "@/utils/api";
+import { markSynced } from "@/utils/syncState";
 import Link from "next/link";
 import "../styles/main.scss";
 
@@ -39,7 +39,7 @@ const BubbleAnimation = dynamic(() => import("@/components/BubbleAnimation"), {
 export default function App() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const [currentTab, setCurrentTab] = useState<TabId>("SHOP");
+  const [currentTab, setCurrentTab] = useState<TabId>("HOME");
   const [showIntro, setShowIntro] = useState(true);
 
   const { t, lang } = useT();
@@ -162,6 +162,7 @@ export default function App() {
           setServerTimeOffset(data.serverNow - Date.now());
           setStartTimes(data.startTimes);
           setResources(data.resources);
+          markSynced();
           setIsLoading(false);
           setIsDataLoaded(true);
         } catch {
@@ -251,10 +252,9 @@ export default function App() {
           <main className="screen-scroll">
             {isConnected && isLoading ? (
               <div className="loading-screen">{t("loading.sync")}</div>
-            ) : /* 숨김(2026-11-25): 채굴 탭 — 웹 작업 재개 시 주석 해제
-            currentTab === "HOME" ? (
+            ) : currentTab === "HOME" ? (
               <MiningScreen />
-            ) : */ currentTab === "RESOURCES" ? (
+            ) : currentTab === "RESOURCES" ? (
               <ResourcesScreen />
             ) : /* 숨김(2026-11-25): 랭킹 탭 — 웹 작업 재개 시 주석 해제
             currentTab === "RANKING" ? (

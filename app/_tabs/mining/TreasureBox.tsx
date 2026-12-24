@@ -11,6 +11,8 @@ type Props = {
   name: string;
   startTime: number;
   duration: number;
+  /** 수령 요청 진행 중 — 중복 탭 방지 */
+  busy?: boolean;
   /** 참조가 안정적인 콜백을 넘겨야 memo가 유효하다 */
   onClaim: (index: number) => void;
 };
@@ -21,6 +23,7 @@ const TreasureBox = memo(function TreasureBox({
   name,
   startTime,
   duration,
+  busy,
   onClaim,
 }: Props) {
   const done = useMiningDone(startTime, duration);
@@ -39,7 +42,7 @@ const TreasureBox = memo(function TreasureBox({
         <button
           type="button"
           className="claim-pill"
-          disabled={!done}
+          disabled={!done || busy}
           onClick={() => onClaim(index)}
         >
           {t("mining.claim")}
