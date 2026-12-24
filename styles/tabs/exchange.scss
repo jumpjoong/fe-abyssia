@@ -1,0 +1,803 @@
+// 교환소 화면 (단일 자원 교환 UI) — 민트/시안 글로우 팔레트
+// 이전 다중선택 UI 스타일은 styles/tabs/legacy/exchange-multi.scss 에 보관
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+// 상점 카드 (토스트용)
+@mixin shop-card($radius) {
+  background: $shop-surface;
+  border: 0.5px solid $shop-border;
+  border-radius: $radius;
+}
+
+// ── 완료 토스트 ──
+.toast-overlay {
+  @include cover(fixed);
+  @include flex-center;
+  z-index: $z-appkit;
+  pointer-events: none;
+}
+
+.toast-card {
+  @include shop-card($radius-lg);
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: clamp(18px, 6vw, 28px) clamp(20px, 8vw, 36px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: toast-in 0.3s ease forwards;
+  pointer-events: none;
+
+  &.hide {
+    animation: toast-out 0.4s ease forwards;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.toast-check {
+  width: 56px;
+  height: 56px;
+
+  circle {
+    stroke: $shop-blue;
+    stroke-width: 3;
+    fill: none;
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    animation: circle-in 0.5s ease forwards;
+  }
+
+  path {
+    stroke: $shop-blue;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 50;
+    stroke-dashoffset: 50;
+    animation: check-in 0.4s 0.4s ease forwards;
+  }
+}
+
+@keyframes circle-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes check-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.toast-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: $shop-text;
+}
+
+.toast-amount {
+  font-size: 13px;
+  color: $shop-blue;
+  font-weight: 500;
+}
+
+// ── 헤더 ──
+
+.min-token-notice {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: $shop-warn;
+  text-align: center;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  background: rgba($shop-warn, 0.1);
+  border: 0.5px solid rgba($shop-warn, 0.3);
+  border-radius: $radius-sm;
+}
+
+
+.exchange-result {
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: $shop-blue;
+  font-weight: 600;
+}
+
+
+// ───────────────────────── 새 레이아웃 ─────────────────────────
+// 모든 크기는 clamp()/vw 기반 유동 값. flex/grid 자식에는 min-width:0 을 줘서
+// 내용이 부모를 밀어내지 않게 한다 (overflow:hidden 으로 가리지 않음).
+$pad: clamp(10px, 4vw, 16px);
+
+.ex-container {
+  width: 100%;
+  min-width: 0;
+  // 한 화면 레이아웃: 셸(.screen-scroll)을 채우되, 내용이 더 크면(아주 낮은 화면) 늘어나 폴백 스크롤
+  flex: 1 0 auto;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 2px $pad clamp(6px, 1.4dvh, 12px);
+  color: $ice-bright;
+  gap: clamp(3px, 1.1dvh, 10px);
+
+  > * {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+.ex-header {
+  padding: 0 2px;
+}
+
+.ex-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: clamp(18px, min(6.6vw, 3.6dvh), 26px);
+  font-weight: 800;
+  color: $white;
+  @include text-glow(12px, 0.5);
+}
+
+.ex-title-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  color: $teal;
+}
+
+.ex-subtitle {
+  margin: 4px 0 0;
+  font-size: clamp(11px, 3.4vw, 13px);
+  color: $ice;
+  overflow-wrap: break-word;
+
+  // 낮은 화면에서는 부제목을 숨겨 세로 공간 확보
+  @include respond-height(700px) {
+    display: none;
+  }
+}
+
+// ── 잔액 카드 ──
+.ex-balance {
+  @include glass-panel($radius-lg, 1.5px solid teal(0.6), (0 0 18px teal(0.3), inset 0 0 18px teal(0.12)));
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 3.4vw, 14px);
+  padding: clamp(5px, 1.2dvh, 14px) clamp(10px, 4vw, 16px);
+}
+
+.ex-balance-coin {
+  width: clamp(32px, min(17vw, 8dvh), 68px);
+  height: clamp(32px, min(17vw, 8dvh), 68px);
+  flex: none;
+  filter: drop-shadow(0 0 8px rgba(255, 190, 60, 0.5));
+}
+
+.ex-balance-divider {
+  width: 1px;
+  align-self: stretch;
+  flex: none;
+  background: teal(0.35);
+}
+
+.ex-balance-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.ex-balance-label {
+  margin: 0;
+  font-size: clamp(11px, 3.4vw, 13px);
+  color: $ice;
+}
+
+.ex-balance-value {
+  margin: 0;
+  // 숫자는 줄바꿈 없이 가로로 줄어들고, 단위(ABS)는 항상 붙어 있다
+  font-size: clamp(18px, min(7.6vw, 4.2dvh), 30px);
+  font-weight: 800;
+  color: $mint;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  @include text-glow(14px, 0.6);
+}
+
+.ex-balance-symbol {
+  white-space: nowrap;
+}
+
+// ── 토글 ──
+.ex-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 22px;
+  @include glass-panel(22px, 1px solid teal(0.4));
+}
+
+.ex-toggle-btn {
+  @include reset-button;
+  flex: 1 1 110px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: clamp(11px, 3.6vw, 14px);
+  font-weight: 700;
+  color: $ice;
+  text-align: center;
+  cursor: pointer;
+
+  &.active {
+    @include mint-gradient;
+    color: $on-mint;
+    box-shadow: 0 0 14px teal(0.5);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.ex-toggle-icon {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+}
+
+.ex-soon {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: $on-mint;
+  background: $teal-soft;
+  white-space: nowrap;
+}
+
+// ── 캐러셀 ──
+.ex-carousel {
+  // 유일하게 늘어나고 줄어드는 영역: 남는 높이를 모두 차지한다
+  flex: 1 1 0;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.ex-arrow {
+  @include reset-button;
+  @include flex-center;
+  width: 40px;
+  min-width: 40px;
+  height: 56px;
+  flex: none;
+  align-self: center;
+  color: $teal;
+  cursor: pointer;
+  filter: drop-shadow(0 0 6px teal(0.7));
+}
+
+// 무대 크기 변수: 이미지/받침대가 같은 기준(--s)으로 함께 줄어든다
+.ex-stage {
+  // 컨테이너 쿼리: 무대의 실제 폭/높이로 이미지 크기를 정해 짧은 화면에서도 밀어내지 않는다
+  container-type: size;
+  --s: clamp(40px, min(80cqh, 40cqw), 150px);
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  @include flex-center;
+  flex-direction: column;
+}
+
+.ex-hero {
+  position: relative;
+  z-index: 2;
+  width: var(--s);
+  height: var(--s);
+  max-width: 100%;
+  object-fit: contain;
+  margin-bottom: calc(var(--s) * 0.2);
+  filter: drop-shadow(0 0 16px teal(0.45));
+  animation: ex-float 3.4s ease-in-out infinite;
+}
+
+@keyframes ex-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.ex-pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--s) * 0.2);
+  width: min(100%, calc(var(--s) * 1.53));
+  height: calc(var(--s) * 0.53);
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.ex-ring,
+.ex-glow {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.ex-ring-outer {
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at center, rgba($navy-board, 0.95) 45%, teal(0.2) 70%, transparent 72%);
+  border: 2px solid teal(0.55);
+  box-shadow: 0 0 22px teal(0.5), inset 0 0 18px teal(0.35);
+}
+
+.ex-ring-inner {
+  bottom: 17%;
+  width: 72%;
+  height: 62%;
+  box-sizing: border-box;
+  border: 2px solid $teal-soft;
+  background: radial-gradient(ellipse at center, teal(0.5), teal(0.08) 70%);
+  box-shadow: 0 0 20px teal(0.7), inset 0 0 12px teal(0.5);
+}
+
+.ex-glow {
+  bottom: 30%;
+  width: 50%;
+  height: 40%;
+  background: radial-gradient(ellipse at center, rgba($mint, 0.85), transparent 70%);
+  filter: blur(6px);
+}
+
+.ex-name {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px clamp(10px, 5vw, 22px);
+  border-radius: 999px;
+  font-size: clamp(12px, 4vw, 16px);
+  font-weight: 800;
+  color: $white;
+  text-align: center;
+  overflow-wrap: anywhere;
+  @include glass-panel(999px, 1px solid teal(0.6), 0 0 12px teal(0.4));
+}
+
+// ── 썸네일: 한 줄 6개, 아주 좁으면 3열 2줄 ──
+.ex-thumbs {
+  display: flex;
+  justify-content: space-between;
+  gap: clamp(4px, 1.6vw, 8px);
+
+  @include respond-to(tiny) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(40px, 1fr));
+    justify-items: center;
+  }
+}
+
+.ex-thumb {
+  @include reset-button;
+  @include flex-center;
+  flex: 1 1 0;
+  min-width: 40px;
+  max-width: clamp(40px, 6.5dvh, 56px);
+  min-height: 40px;
+  aspect-ratio: 1;
+  border-radius: $radius-md;
+  border: 1.5px solid teal(0.25);
+  background: rgba($navy-panel, 0.7);
+  cursor: pointer;
+
+  @include respond-to(tiny) {
+    width: 100%;
+  }
+
+  img {
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+  }
+
+  &.selected {
+    border-color: $mint;
+    box-shadow: 0 0 12px teal(0.7), inset 0 0 8px teal(0.3);
+  }
+}
+
+// ── 정보 pill ──
+.ex-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px clamp(8px, 3.4vw, 14px);
+  padding: clamp(3px, 0.8dvh, 8px) clamp(8px, 3vw, 12px);
+  font-size: clamp(11px, 3.5vw, 13px);
+  text-align: center;
+  @include glass-panel(18px, 1px solid teal(0.35));
+
+  span:not(.ex-info-sep) {
+    white-space: nowrap;
+  }
+
+  b {
+    color: $teal-soft;
+  }
+}
+
+.ex-info-sep {
+  width: 1px;
+  height: 16px;
+  background: teal(0.35);
+
+  @include respond-to(tiny) {
+    display: none;
+  }
+}
+
+// ── 수량 ──
+// 라벨 / 선택 수량 / 최대 버튼을 한 줄에 배치해 세로 공간 절약
+.ex-amount-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 6px;
+}
+
+.ex-amount-label {
+  font-size: clamp(12px, 3.8vw, 14px);
+  font-weight: 700;
+}
+
+.ex-max {
+  @include reset-button;
+  min-width: 56px;
+  min-height: 40px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: $teal-soft;
+  border: 1px solid teal(0.6);
+  background: teal(0.1);
+  box-shadow: 0 0 10px teal(0.3);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.ex-amount-value {
+  margin: 0;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: clamp(18px, min(7.6vw, 4dvh), 30px);
+  font-weight: 800;
+  color: $white;
+  overflow-wrap: break-word;
+}
+
+.ex-amount-held {
+  font-size: clamp(10px, 3.3vw, 13px);
+  font-weight: 500;
+  color: $ice;
+}
+
+.ex-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 8px;
+  margin: clamp(6px, 1.2dvh, 10px) 0;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  // 터치 영역 확보(썸이 26px)
+  touch-action: pan-y;
+  background: linear-gradient(90deg, $mint-deep, $mint) 0 / var(--fill, 0%) 100% no-repeat, rgba($ice, 0.18);
+  box-shadow: 0 0 8px teal(0.3);
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid $white;
+    background: $mint;
+    box-shadow: 0 0 14px teal(0.9);
+  }
+
+  &::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid $white;
+    background: $mint;
+    box-shadow: 0 0 14px teal(0.9);
+  }
+}
+
+.ex-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 0;
+  font-size: clamp(10px, 3.3vw, 12px);
+  color: $ice;
+}
+
+.ex-down {
+  align-self: center;
+  flex: none;
+  margin: -4px 0;
+
+  // 낮은 화면(< 700px)에서는 장식용 화살표를 생략
+  @include respond-height(700px) {
+    display: none;
+  }
+  color: $teal;
+  filter: drop-shadow(0 0 6px teal(0.8));
+}
+
+// ── 예상 수령량 ──
+.ex-expected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: clamp(4px, 1dvh, 10px) clamp(10px, 4vw, 16px);
+  @include glass-panel($radius-lg, 1.5px solid teal(0.5), (0 0 14px teal(0.25), inset 0 0 14px teal(0.1)));
+}
+
+.ex-expected-label {
+  font-size: clamp(12px, 3.8vw, 14px);
+  font-weight: 700;
+}
+
+.ex-expected-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: clamp(16px, min(6.6vw, 3.8dvh), 26px);
+  font-weight: 800;
+  color: $white;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  @include text-glow(10px, 0.5);
+}
+
+.ex-expected-coin {
+  width: clamp(24px, min(9vw, 5dvh), 38px);
+  height: clamp(24px, min(9vw, 5dvh), 38px);
+  flex: none;
+}
+
+// ── 교환 버튼 (양끝이 각진 육각형) ──
+$hex: polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
+
+.ex-submit {
+  @include reset-button;
+  position: relative;
+  align-self: center;
+  width: min(100%, 360px);
+  height: clamp(44px, min(15vw, 7.2dvh), 64px);
+  flex: none;
+  margin-top: 2px;
+  clip-path: $hex;
+  background: linear-gradient(180deg, $mint, $teal-edge);
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+}
+
+.ex-submit-inner {
+  position: absolute;
+  inset: 3px;
+  clip-path: $hex;
+  @include flex-center;
+  gap: 8px;
+  background: radial-gradient(ellipse at center, rgba($navy-panel, 0.9), $navy-board);
+  font-size: clamp(15px, 5.2vw, 20px);
+  font-weight: 800;
+  color: $white;
+  white-space: nowrap;
+  @include text-glow(10px, 0.7);
+}
+
+.ex-submit-icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+  color: $teal;
+}
+
+// 안내/결과 메시지: 무대(.ex-stage) 위에 겹쳐 표시 (레이아웃 높이 변화 없음)
+.ex-msg {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 !important;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  border-radius: $radius-sm;
+  background: rgba($navy-board, 0.92);
+  pointer-events: none;
+}
+
+.exchange-result.ex-msg {
+  border: 1px solid teal(0.5);
+  top: auto;
+  bottom: 30px;
+}
+
+// ── 푸터(예상 수령량 + 교환 버튼): 기본은 래퍼 없는 것처럼 세로 배치 ──
+.ex-footer {
+  display: contents;
+}
+
+// ───────── 컴팩트 모드: 높이 800px 이하 (대부분의 폰 + 낮은 데스크톱 창) ─────────
+// 고정 높이 요소를 줄여 무대(캐러셀)가 남는 높이를 최대한 가져가게 한다.
+// vw 기반 값이 데스크톱(넓은 뷰포트)에서 커지지 않도록 여기서는 상한을 px 로 고정.
+@include respond-height(800px) {
+  .ex-container {
+    gap: 4px;
+    padding: 2px $pad 6px;
+  }
+  .ex-title {
+    font-size: clamp(16px, 5.4vw, 19px);
+  }
+  .ex-subtitle,
+  .ex-down {
+    display: none;
+  }
+  .ex-balance {
+    padding: 6px 12px;
+    gap: 10px;
+  }
+  .ex-balance-coin {
+    width: 34px;
+    height: 34px;
+  }
+  .ex-balance-label {
+    font-size: 11px;
+  }
+  .ex-balance-value {
+    font-size: clamp(17px, 6vw, 24px);
+  }
+  .ex-toggle {
+    padding: 2px;
+  }
+  .ex-carousel {
+    min-height: 88px;
+  }
+  .ex-thumb {
+    max-width: 40px;
+  }
+  .ex-info {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+  .ex-amount-label {
+    font-size: 12px;
+  }
+  .ex-amount-value {
+    font-size: clamp(16px, 5.4vw, 20px);
+  }
+  .ex-slider {
+    margin: 4px 0;
+  }
+  .ex-slider-labels {
+    font-size: 11px;
+  }
+  .ex-expected {
+    padding: 3px 12px;
+  }
+  .ex-expected-label {
+    font-size: 12px;
+  }
+  .ex-expected-value {
+    font-size: 16px;
+  }
+  .ex-expected-coin {
+    width: 24px;
+    height: 24px;
+  }
+  .ex-submit {
+    height: 44px;
+    margin-top: 0;
+  }
+}
+
+// ───────── 초컴팩트: 높이 600px 이하 (iPhone SE 등) — 푸터를 한 줄로 ─────────
+@include respond-height(600px) {
+  .ex-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .ex-expected {
+    flex: 1 1 140px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    min-height: 44px;
+    padding: 2px 10px;
+  }
+  .ex-expected-label {
+    font-size: 11px;
+  }
+  .ex-expected-value {
+    margin-left: 0;
+  }
+  .ex-submit {
+    flex: 1 1 120px;
+    width: auto;
+    align-self: stretch;
+  }
+}

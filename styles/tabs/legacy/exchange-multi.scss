@@ -1,0 +1,741 @@
+// 상점(교환) 화면 — 블루 계열 팔레트
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+// 상점 카드 공통: 어두운 면 + 얇은 블루 테두리
+@mixin shop-card($radius) {
+  background: $shop-surface;
+  border: 0.5px solid $shop-border;
+  border-radius: $radius;
+}
+
+// ── 컨테이너 ──
+.shop-container {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  // 스크롤은 앱 셸(.screen-scroll)이 담당. 공유 배경이 비치도록 반투명 처리
+  background: rgba(6, 12, 24, 0.78);
+}
+
+// ── 완료 토스트 ──
+.toast-overlay {
+  @include cover(fixed);
+  @include flex-center;
+  z-index: $z-appkit;
+  pointer-events: none;
+}
+
+.toast-card {
+  @include shop-card($radius-lg);
+  padding: 28px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: toast-in 0.3s ease forwards;
+  pointer-events: none;
+
+  &.hide {
+    animation: toast-out 0.4s ease forwards;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.toast-check {
+  width: 56px;
+  height: 56px;
+
+  circle {
+    stroke: $shop-blue;
+    stroke-width: 3;
+    fill: none;
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    animation: circle-in 0.5s ease forwards;
+  }
+
+  path {
+    stroke: $shop-blue;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 50;
+    stroke-dashoffset: 50;
+    animation: check-in 0.4s 0.4s ease forwards;
+  }
+}
+
+@keyframes circle-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes check-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.toast-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: $shop-text;
+}
+
+.toast-amount {
+  font-size: 13px;
+  color: $shop-blue;
+  font-weight: 500;
+}
+
+// ── 헤더 ──
+.shop-header {
+  padding: 20px 16px 14px;
+  text-align: center;
+  background: transparent;
+
+  h2 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: $shop-text;
+
+    @include respond-to(shop) {
+      font-size: 15px;
+    }
+    @include respond-to(sm) {
+      font-size: 14px;
+    }
+    @include respond-to(xs) {
+      font-size: 13px;
+    }
+  }
+
+  p {
+    font-size: 12px;
+    color: $shop-sub;
+    margin: 0;
+
+    @include respond-to(shop) {
+      font-size: 11px;
+    }
+    @include respond-to(sm) {
+      font-size: 10px;
+    }
+    @include respond-to(xs) {
+      font-size: 9px;
+    }
+  }
+
+  @include respond-to(shop) {
+    padding: 16px 14px 12px;
+  }
+  @include respond-to(xs) {
+    padding: 12px 10px 10px;
+  }
+}
+
+// ── ABS 잔액 카드 ──
+.abs-balance-card {
+  @include shop-card(12px);
+  margin: 0 14px 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.abs-balance-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.abs-balance-icon {
+  display: flex;
+}
+
+.abs-balance-label {
+  font-size: 11px;
+  color: $shop-muted;
+  margin: 0;
+}
+
+.abs-balance-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: $shop-text;
+  margin: 0;
+}
+
+.abs-balance-symbol {
+  font-size: 13px;
+  color: $shop-blue;
+  font-weight: 500;
+}
+
+// ── 본문 ──
+.shop-body {
+  padding: 0 14px 24px;
+
+  @include respond-to(shop) {
+    padding: 0 10px 20px;
+  }
+  @include respond-to(sm) {
+    padding: 0 8px 18px;
+  }
+  @include respond-to(xs) {
+    padding: 0 6px 16px;
+  }
+}
+
+// ── 자원 카드 그리드 ──
+.resource-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  @include respond-to(shop) {
+    gap: 6px;
+  }
+  @include respond-to(sm) {
+    gap: 5px;
+  }
+  @include respond-to(xs) {
+    gap: 4px;
+  }
+}
+
+.resource-card {
+  @include shop-card($radius-md);
+  padding: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  &.selected {
+    border: 1.5px solid $shop-blue;
+    background: $shop-surface-selected;
+  }
+
+  @include respond-to(shop) {
+    padding: 8px;
+  }
+  @include respond-to(sm) {
+    padding: 7px;
+  }
+  @include respond-to(xs) {
+    padding: 6px;
+  }
+}
+
+.rc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.rc-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $shop-text-soft;
+
+  @include respond-to(shop) {
+    font-size: 11px;
+  }
+  @include respond-to(sm) {
+    font-size: 10px;
+    gap: 4px;
+  }
+  @include respond-to(xs) {
+    font-size: 9px;
+    gap: 3px;
+  }
+}
+
+.rc-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+
+  @include respond-to(shop) {
+    width: 14px;
+    height: 14px;
+  }
+  @include respond-to(sm) {
+    width: 13px;
+    height: 13px;
+  }
+  @include respond-to(xs) {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.rc-check {
+  width: 16px;
+  height: 16px;
+  border-radius: $radius-xs;
+  border: 0.5px solid $shop-border-soft;
+  @include flex-center;
+  flex-shrink: 0;
+
+  &.on {
+    background: $shop-blue;
+    border-color: $shop-blue;
+  }
+
+  @include respond-to(sm) {
+    width: 14px;
+    height: 14px;
+  }
+  @include respond-to(xs) {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.rc-hold {
+  font-size: 11px;
+  color: $shop-muted;
+  margin-bottom: 6px;
+
+  @include respond-to(shop) {
+    font-size: 10px;
+  }
+  @include respond-to(sm) {
+    font-size: 9px;
+    margin-bottom: 4px;
+  }
+  @include respond-to(xs) {
+    font-size: 8px;
+  }
+}
+
+.rc-bar-bg {
+  height: 3px;
+  background: $shop-border;
+  border-radius: 2px;
+  margin-bottom: 6px;
+
+  @include respond-to(sm) {
+    margin-bottom: 4px;
+  }
+}
+
+.rc-bar-fill {
+  height: 3px;
+  border-radius: 2px;
+  background: $shop-blue;
+  transition: width 0.1s;
+}
+
+.rc-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rc-token {
+  font-size: 12px;
+  font-weight: 600;
+  color: $shop-text;
+
+  @include respond-to(shop) {
+    font-size: 11px;
+  }
+  @include respond-to(sm) {
+    font-size: 10px;
+  }
+  @include respond-to(xs) {
+    font-size: 9px;
+  }
+}
+
+.rc-ratio {
+  font-size: 10px;
+  color: $shop-dim;
+
+  @include respond-to(shop) {
+    font-size: 9px;
+  }
+  @include respond-to(sm) {
+    font-size: 8px;
+  }
+  @include respond-to(xs) {
+    font-size: 7px;
+  }
+}
+
+// ── 슬라이더 ──
+.rc-slider-wrap {
+  margin-top: 10px;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  @include respond-to(sm) {
+    margin-top: 8px;
+    padding-top: 8px;
+    gap: 4px;
+  }
+  @include respond-to(xs) {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+}
+
+.rc-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rc-slider {
+  flex: 1;
+  accent-color: $shop-blue;
+}
+
+.rc-val {
+  font-size: 11px;
+  font-weight: 600;
+  color: $shop-text-soft;
+  min-width: 22px;
+  text-align: right;
+
+  @include respond-to(shop) {
+    font-size: 10px;
+  }
+  @include respond-to(sm) {
+    font-size: 10px;
+    min-width: 18px;
+  }
+  @include respond-to(xs) {
+    font-size: 9px;
+    min-width: 16px;
+  }
+}
+
+.rc-max-btn {
+  width: 100%;
+  padding: 5px 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: $shop-blue;
+  background: none;
+  border: 0.5px solid $shop-blue;
+  border-radius: $radius-sm;
+  cursor: pointer;
+
+  @include respond-to(shop) {
+    font-size: 10px;
+    padding: 4px 0;
+  }
+  @include respond-to(sm) {
+    font-size: 9px;
+    padding: 3px 0;
+  }
+  @include respond-to(xs) {
+    font-size: 8px;
+    padding: 3px 0;
+    border-radius: 6px;
+  }
+}
+
+// ── 요약 ──
+.shop-summary {
+  @include shop-card($radius-md);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+
+  @include respond-to(shop) {
+    padding: 8px 10px;
+  }
+  @include respond-to(sm) {
+    padding: 7px 8px;
+    margin-bottom: 8px;
+  }
+  @include respond-to(xs) {
+    padding: 6px 8px;
+  }
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: $shop-muted;
+  margin-bottom: 4px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.bold {
+    font-size: 13px;
+    font-weight: 600;
+    color: $shop-text;
+
+    @include respond-to(shop) {
+      font-size: 12px;
+    }
+    @include respond-to(sm) {
+      font-size: 11px;
+    }
+    @include respond-to(xs) {
+      font-size: 10px;
+    }
+  }
+
+  @include respond-to(shop) {
+    font-size: 11px;
+  }
+  @include respond-to(sm) {
+    font-size: 10px;
+  }
+  @include respond-to(xs) {
+    font-size: 9px;
+  }
+}
+
+.min-token-notice {
+  font-size: 12px;
+  color: $shop-warn;
+  text-align: center;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  background: rgba($shop-warn, 0.1);
+  border: 0.5px solid rgba($shop-warn, 0.3);
+  border-radius: $radius-sm;
+}
+
+// ── 교환 버튼 / 결과 ──
+.exchange-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: $radius-md;
+  border: none;
+  background: $shop-blue;
+  color: $white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    background: $shop-disabled-bg;
+    color: $shop-dim;
+    cursor: default;
+  }
+
+  @include respond-to(shop) {
+    padding: 11px;
+    font-size: 13px;
+  }
+  @include respond-to(sm) {
+    padding: 10px;
+    font-size: 12px;
+    border-radius: $radius-sm;
+  }
+  @include respond-to(xs) {
+    padding: 9px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+}
+
+.exchange-result {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: $shop-blue;
+  font-weight: 600;
+}
+
+// ── 교환 안내 ──
+.exchange-guide {
+  @include shop-card($radius-md);
+  margin-top: 16px;
+  padding: 14px 12px;
+
+  @include respond-to(sm) {
+    padding: 10px;
+  }
+  @include respond-to(xs) {
+    padding: 8px;
+  }
+}
+
+.guide-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: $shop-text-soft;
+  margin-bottom: 8px;
+
+  @include respond-to(shop) {
+    font-size: 11px;
+  }
+  @include respond-to(sm) {
+    font-size: 10px;
+  }
+  @include respond-to(xs) {
+    font-size: 9px;
+  }
+}
+
+.guide-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  li {
+    font-size: 11px;
+    color: $shop-muted;
+    padding-left: 10px;
+    position: relative;
+
+    &::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      color: $shop-blue;
+    }
+
+    @include respond-to(shop) {
+      font-size: 10px;
+    }
+    @include respond-to(sm) {
+      font-size: 9px;
+    }
+    @include respond-to(xs) {
+      font-size: 8px;
+    }
+  }
+}
+
+.guide-ratio-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: $shop-text-soft;
+  margin-bottom: 8px;
+  padding-top: 12px;
+  border-top: 0.5px solid $shop-border;
+
+  @include respond-to(shop) {
+    font-size: 11px;
+  }
+  @include respond-to(sm) {
+    font-size: 10px;
+  }
+  @include respond-to(xs) {
+    font-size: 9px;
+  }
+}
+
+// ── 비율 표 ──
+.ratio-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ratio-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  background: $shop-surface-deep;
+  border-radius: 6px;
+}
+
+.ratio-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ratio-icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+
+  @include respond-to(sm) {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.ratio-label {
+  font-size: 12px;
+  color: $shop-text-soft;
+  font-weight: 500;
+}
+
+.ratio-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ratio-amount {
+  font-size: 12px;
+  color: $shop-muted;
+}
+
+.ratio-arrow {
+  font-size: 11px;
+  color: $shop-blue;
+}
+
+.ratio-token {
+  font-size: 12px;
+  color: $shop-blue;
+  font-weight: 600;
+}
+
+// 비율 표 글자 크기 (라벨 / 수량 / 토큰 공통 단계)
+.ratio-label,
+.ratio-amount,
+.ratio-token {
+  @include respond-to(shop) {
+    font-size: 11px;
+  }
+  @include respond-to(sm) {
+    font-size: 10px;
+  }
+  @include respond-to(xs) {
+    font-size: 9px;
+  }
+}

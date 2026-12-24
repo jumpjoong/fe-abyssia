@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import AccountDeletePage from "./AccountDeletePage";
+import AccountDeletePage from "@/components/legal/AccountDeletePage";
 
 export const metadata: Metadata = {
   title: "계정 삭제 요청 / Delete Account",

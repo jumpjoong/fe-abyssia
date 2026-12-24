@@ -1,0 +1,276 @@
+// 채굴 캡슐 (CSS Module) — 클래스 키는 MiningCapsule.tsx 에서 s.* 로 참조
+@use "sass:string";
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+// 캡슐 전용 로컬 색상 (알파 포함 hex — Sass 가 rgba() 로 변환하지 않도록 unquote)
+$glow-mint: string.unquote("#6dffe4cc");
+$scan-light: string.unquote("#aefff2aa");
+$done-glow-soft: string.unquote("#4fffd877");
+$sweep-light: string.unquote("#ffffffcc");
+
+// 유리관 영역(이미지 기준 %) — 이미지가 바뀌면 이 4개 값만 조정
+.capsule {
+  --gx: 37%;
+  --gy: 20%;
+  --gw: 52%;
+  --gh: 55%;
+  // position은 지정하지 않음 — 부모가 className(.capsule-slot)으로 absolute 배치
+  display: block;
+  // 너비는 부모가 --capsule-w 로 지정 (스타일시트 로드 순서와 무관), 기본은 100%
+  width: var(--capsule-w, 100%);
+  aspect-ratio: 169 / 190;
+  @include reset-button;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid $teal-soft;
+    outline-offset: 4px;
+    border-radius: 12px;
+  }
+
+  @media (hover: hover) {
+    &:hover .body {
+      transform: translateY(-3%) scale(1.04);
+      filter: drop-shadow(0 0 8px $glow-mint) brightness(1.12);
+    }
+  }
+
+  &:active .body {
+    transform: scale(0.97);
+  }
+}
+
+// img + 이펙트 레이어 묶음 — 호버/프레스 transform 전용
+.body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: block;
+}
+
+// ── 유리관 위 이펙트 레이어 ──
+.glow,
+.fx,
+.shine {
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  width: var(--gw);
+  height: var(--gh);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.glow {
+  border-radius: 35%;
+  background: radial-gradient($glow-mint, transparent 70%);
+  mix-blend-mode: screen;
+}
+
+.fx {
+  overflow: hidden;
+  border-radius: 20%;
+  z-index: 3;
+}
+
+.shine {
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 20%;
+}
+
+// ───────── 작동 중 (0~99%) ─────────
+.working {
+  .img {
+    animation: shake 0.12s linear infinite;
+  }
+
+  .glow {
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  .fx::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 18%;
+    background: linear-gradient(transparent, $scan-light, transparent);
+    animation: scan 1.4s linear infinite;
+  }
+}
+
+.bubble {
+  position: absolute;
+  bottom: -10%;
+  border-radius: 50%;
+  background: #c8fff5;
+  box-shadow: 0 0 6px #6fffe0;
+  animation: rise var(--d) ease-in infinite;
+  animation-delay: var(--dl);
+}
+
+// ───────── 100% 완료 ─────────
+.done {
+  .img {
+    filter: drop-shadow(0 0 10px #4fffd8) drop-shadow(0 0 22px $done-glow-soft);
+  }
+
+  .glow {
+    animation: flash 1.6s ease-in-out infinite;
+  }
+
+  .shine::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    width: 30%;
+    left: -40%;
+    transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, $sweep-light, transparent);
+    animation: sweep 2.2s ease-in-out infinite;
+  }
+}
+
+// 100% 도달 순간 1회 터지는 플래시 (done이 될 때마다 새로 마운트되어 재생)
+.burst {
+  position: absolute;
+  inset: -20%;
+  z-index: 4;
+  border-radius: 50%;
+  background: radial-gradient(#fff, #7fffe8 30%, transparent 65%);
+  animation: burst 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  z-index: 5;
+  width: var(--s);
+  height: var(--s);
+  background: #fff;
+  filter: drop-shadow(0 0 4px #9ffff0);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: twinkle 1.3s ease-in-out infinite;
+  animation-delay: var(--dl);
+  pointer-events: none;
+}
+
+// ───────── keyframes ─────────
+@keyframes shake {
+  25% {
+    transform: translate(0.6px, -0.3px);
+  }
+  75% {
+    transform: translate(-0.6px, 0.3px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes scan {
+  from {
+    top: 110%;
+  }
+  to {
+    top: -20%;
+  }
+}
+
+@keyframes rise {
+  // 유리관(.fx) 높이 기준 % 로 올라가서 캡슐 크기와 무관하게 유리 안에 머문다
+  0% {
+    bottom: -10%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    bottom: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes flash {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes burst {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  0%,
+  40% {
+    left: -40%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0) rotate(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1) rotate(90deg);
+    opacity: 1;
+  }
+}
+
+// 모션 줄이기 설정한 사용자 배려
+@media (prefers-reduced-motion: reduce) {
+  .capsule *,
+  .capsule *::before {
+    animation: none !important;
+  }
+
+  .body {
+    transition: none;
+  }
+
+  .capsule:hover .body,
+  .capsule:active .body {
+    transform: none;
+  }
+}

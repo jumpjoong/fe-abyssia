@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.abyssia";
-// 이미지(792x1188) 대비 % 좌표
+const POPUP_IMG = "/app-launch-popup-1224.jpg";
+// 이미지(1216x1293) 대비 % 좌표
 const AREAS = {
-  close: { left: "88.4%", top: "0.3%", width: "10.1%", height: "6.7%" },
-  download: { left: "11.6%", top: "78.9%", width: "76.8%", height: "10.7%" },
-  later: { left: "40.4%", top: "91.3%", width: "19.2%", height: "4.2%" },
+  download: { left: "37.5%", top: "66.5%", width: "57.5%", height: "10.3%" },
 } as const;
 
 export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }) {
@@ -19,7 +18,7 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
   // 이미지를 미리 받아 두어 표시 즉시 그려지게 함
   useEffect(() => {
     const img = new Image();
-    img.src = "/app-launch-popup.webp";
+    img.src = POPUP_IMG;
   }, []);
 
   const close = () => setDismissed(true);
@@ -65,30 +64,53 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="ABYSSIA 앱 구글 플레이스토어 런칭"
+        aria-label="ABYSSIA 앱 정식 런칭 및 서비스 변경 안내"
         onClick={(e) => e.stopPropagation()}
         style={{
           position: "relative",
-          aspectRatio: "792 / 1188",
-          width: "min(90vw, 420px, calc(90vh * 792 / 1188))",
+          width: "min(92vw, 480px, calc(82vh * 1216 / 1293))",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/app-launch-popup.webp"
-          alt="ABYSSIA 앱 구글 플레이스토어 런칭"
-          draggable={false}
-          style={{ display: "block", width: "100%", height: "100%" }}
-        />
-        <button type="button" aria-label="닫기" onClick={close} style={area(AREAS.close)} />
+        <div style={{ position: "relative" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={POPUP_IMG}
+            alt="ABYSSIA 앱 정식 런칭 및 서비스 변경 안내"
+            draggable={false}
+            style={{ display: "block", width: "100%", height: "auto", borderRadius: 16 }}
+          />
+          <button
+            type="button"
+            aria-label="Google Play에서 ABYSSIA 다운로드"
+            onClick={download}
+            style={area(AREAS.download)}
+          />
+          <button
+            type="button"
+            aria-label="닫기"
+            onClick={close}
+            style={{
+              position: "absolute", top: 8, right: 8, width: 36, height: 36,
+              borderRadius: "50%", border: "1px solid rgba(255,215,120,0.8)",
+              background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 20,
+              lineHeight: "34px", cursor: "pointer", padding: 0,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+        {/* 숨김 기간 없이 팝업만 닫음 */}
         <button
           type="button"
-          aria-label="Google Play에서 ABYSSIA 다운로드"
-          onClick={download}
-          style={area(AREAS.download)}
-        />
-        {/* 이미지의 "나중에 보기": 숨김 기간 없이 팝업만 닫음 */}
-        <button type="button" aria-label="나중에 보기" onClick={close} style={area(AREAS.later)} />
+          onClick={close}
+          style={{
+            display: "block", margin: "12px auto 0", background: "transparent",
+            border: 0, color: "rgba(255,255,255,0.85)", fontSize: 15,
+            textDecoration: "underline", cursor: "pointer",
+          }}
+        >
+          나중에 보기
+        </button>
       </div>
     </div>
   );

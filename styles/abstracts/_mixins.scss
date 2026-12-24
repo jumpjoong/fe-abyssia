@@ -1,0 +1,72 @@
+// =============================================================
+// 공용 믹스인
+// =============================================================
+@use "variables" as *;
+
+// max-width 미디어 쿼리 ($breakpoints 키 사용: xs/sm/shop/md)
+@mixin respond-to($key) {
+  @media (max-width: bp($key)) {
+    @content;
+  }
+}
+
+// 낮은 화면(가로 모드 등) 대응: max-height 미디어 쿼리
+@mixin respond-height($h: 600px) {
+  @media (max-height: $h) {
+    @content;
+  }
+}
+
+// 데스크톱/태블릿: min-width 미디어 쿼리 (기본 폰트 기준 768px 이상)
+@mixin from-tablet {
+  @media (min-width: 768px) {
+    @content;
+  }
+}
+
+// 버튼 기본 스타일 제거
+@mixin reset-button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+// 유리 패널: 반투명 어두운 배경 + 얇은 틸 테두리 (+ 선택적 inset 글로우)
+@mixin glass-panel(
+  $radius: $radius-xl,
+  $border: 1px solid $cv-panel-border,
+  $glow: null
+) {
+  background: $cv-panel-bg;
+  border: $border;
+  border-radius: $radius;
+  @if $glow {
+    box-shadow: $glow;
+  }
+}
+
+// 틸 텍스트 글로우
+@mixin text-glow($blur, $alpha) {
+  text-shadow: 0 0 $blur teal($alpha);
+}
+
+// 부모를 꽉 채우는 레이어 (fixed: 화면 전체 / absolute: 부모 기준)
+@mixin cover($position: absolute) {
+  position: $position;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// 가로/세로 중앙 정렬 flex
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// 민트 그라디언트 버튼 면 (수령 pill / 모달 버튼 공용)
+@mixin mint-gradient {
+  background: linear-gradient(180deg, $mint, $mint-deep);
+}

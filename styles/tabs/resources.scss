@@ -1,0 +1,125 @@
+// 자원 보유량 / 랭킹 탭 공용 스타일
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+// ── 총 보유량 카드 ──
+.total-card {
+  @include glass-panel(
+    $radius-lg,
+    $border: 1.5px solid $cv-teal,
+    $glow: (0 0 18px teal(0.45), 0 0 24px teal(0.2) inset)
+  );
+  position: relative;
+  margin-top: clamp(8px, 2.4dvh, 26px);
+  padding: clamp(8px, 1.8dvh, 16px) clamp(8px, 3vw, 12px) clamp(8px, 2dvh, 18px);
+  text-align: center;
+}
+
+.total-label {
+  @include flex-center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: $white;
+}
+
+.info-btn {
+  display: inline-flex;
+  @include reset-button;
+  color: $ice;
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.total-value {
+  margin-top: 6px;
+  font-size: clamp(24px, min(9vw, 5dvh), 40px);
+  font-weight: 800;
+  color: $cv-teal;
+  overflow-wrap: anywhere;
+  @include text-glow(16px, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.info-popover {
+  margin: 10px auto 0;
+  max-width: 300px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: $ice;
+  background: rgba($navy-popover, 0.9);
+  border: 1px solid $cv-panel-border;
+  border-radius: $radius-md;
+}
+
+// ── 자원 목록 ──
+.res-list {
+  @include glass-panel;
+  list-style: none;
+  margin: clamp(8px, 1.6dvh, 14px) 0 0;
+  padding: 2px clamp(10px, 4vw, 18px);
+}
+
+.res-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 3vw, 16px);
+  padding: clamp(4px, 1dvh, 10px) 0;
+  min-width: 0;
+  border-bottom: 1px solid teal(0.18);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.res-icon {
+  width: clamp(30px, min(10vw, 6.4dvh), 46px);
+  height: clamp(30px, min(10vw, 6.4dvh), 46px);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.res-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(14px, min(4.6vw, 2.8dvh), 20px);
+  font-weight: 700;
+  color: $white;
+}
+
+.res-amount {
+  font-size: clamp(14px, min(4.6vw, 2.8dvh), 20px);
+  font-weight: 700;
+  color: $white;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+// ── 랭킹: 준비 중 패널 ──
+.soon-panel {
+  @include glass-panel($glow: 0 0 18px teal(0.1) inset);
+  margin-top: 40px;
+  padding: 44px 20px;
+  text-align: center;
+}
+
+.soon-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  color: $cv-teal-soft;
+}
+
+.soon-desc {
+  margin: 0;
+  font-size: 14px;
+  color: $ice;
+}

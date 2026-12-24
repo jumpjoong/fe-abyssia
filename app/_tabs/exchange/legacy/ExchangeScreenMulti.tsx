@@ -1,33 +1,33 @@
+// 보관용(2026-11-25): 이전 교환소 UI(다중 선택 카드 방식).
+// 새 단일 자원 교환 UI로 교체되면서 참고/재사용을 위해 남겨둔 파일이며, 어디에서도 import 하지 않는다.
+// 복원 방법은 docs/HIDDEN_FEATURES.md 참고. 스타일: styles/tabs/legacy/exchange-multi.scss
+// 주의: 이 스타일은 전역 클래스(.shop-container 등)를 사용하므로 새 exchange.scss 와 동시에 로드하면 충돌할 수 있다.
 "use client";
 
 import { useState } from "react";
 import { useAppKitAccount } from "@reown/appkit/react";
 import { useGameStore } from "@/store/useGameStore";
 import { useBalance } from "wagmi";
-import "../../styles/ShopScreen.css";
-
-const RESOURCE_CONFIG = [
-  { key: "rees", label: "REEs", icon: "/rees.png", ratio: 3, step: 3 },
-  { key: "au", label: "Gold (Au)", icon: "/au.png", ratio: 5, step: 5 },
-  { key: "co", label: "Cobalt (Co)", icon: "/co.png", ratio: 15, step: 15 },
-  { key: "ni", label: "Nickel (Ni)", icon: "/ni.png", ratio: 15, step: 15 },
-  { key: "mn", label: "Manganese (Mn)", icon: "/mn.png", ratio: 15, step: 15 },
-  { key: "cu", label: "Copper (Cu)", icon: "/cu.png", ratio: 15, step: 15 },
-] as const;
+import { RESOURCE_CONFIG, type ResourceKey, type Resources } from "@/config/resources";
+import { useT } from "@/i18n/useT";
+import { apiPost } from "@/utils/api";
+import "@/styles/tabs/legacy/exchange-multi.scss";
 
 const MIN_EXCHANGE_TOKENS = 10000;
 
 const fmt = (n: number) => n.toLocaleString();
 
-type ResourceKey = "rees" | "au" | "co" | "ni" | "mn" | "cu";
-type Resources = Record<ResourceKey, number>;
+// 교환 결과 메시지는 언어 전환에 대응하도록 종류만 저장하고 렌더 시 번역한다
+type ExchangeResult =
+  | { kind: "ok"; tokens: number }
+  | { kind: "fail"; message?: string }
+  | { kind: "server" };
 
 //어차피 abs 컨트랙트는 공유되서 환경변수로 설정x
 const ABS_TOKEN_ADDRESS = "0xd33116b843C6Df745d923BF3C7351c2BC8CF1dB9" as const;
 
-export default function ShopScreen() {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+export default function ExchangeScreenMulti() {
+  const { t, lang } = useT();
   const { isConnected, address } = useAppKitAccount();
   const { resources, setResources } = useGameStore();
 
@@ -58,7 +58,7 @@ export default function ShopScreen() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
+  const [result, setResult] = useState<ExchangeResult | null>(null);
   const [toast, setToast] = useState<{
     visible: boolean;
     hiding: boolean;
@@ -111,10 +111,9 @@ export default function ShopScreen() {
         cfg => selected[cfg.key] && amounts[cfg.key] > 0,
       ).map(cfg => ({ resource: cfg.key, amount: amounts[cfg.key] }));
 
-      const res = await fetch(`${API_URL}/api/game/exchange`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wallet: address, resources: payload }),
+      const res = await apiPost("/api/game/exchange", {
+        wallet: address,
+        resources: payload,
       });
 
       const data = await res.json();
@@ -123,7 +122,7 @@ export default function ShopScreen() {
         //토큰 교환 후 잔액 반영
         refetch();
         showToast(totalTokens);
-        setResult(`${fmt(totalTokens)} ABYSSIA exchanged successfully!`);
+        setResult({ kind: "ok", tokens: totalTokens });
         //토큰 선택 전부 해제
         setSelected({
           rees: false,
@@ -137,10 +136,10 @@ export default function ShopScreen() {
         setAmounts({ au: 0, rees: 0, co: 0, ni: 0, mn: 0, cu: 0 });
         setResources(data.resources);
       } else {
-        setResult(data.message || "Exchange failed");
+        setResult({ kind: "fail", message: data.message });
       }
     } catch {
-      setResult("Server connection failed");
+      setResult({ kind: "server" });
     } finally {
       setIsLoading(false);
     }
@@ -155,15 +154,17 @@ export default function ShopScreen() {
               <circle cx="26" cy="26" r="23" />
               <path d="M14 27 L22 35 L38 19" />
             </svg>
-            <div className="toast-title">Exchange Complete!</div>
-            <div className="toast-amount">+{fmt(toast.amount)} ABYSSIA</div>
+            <div className="toast-title">{t("shop.toastTitle")}</div>
+            <div className="toast-amount">
+              {t("shop.toastAmount", { n: fmt(toast.amount) })}
+            </div>
           </div>
         </div>
       )}
 
       <div className="shop-header">
-        <h2>Resource Exchange</h2>
-        <p>Select resources to exchange for ABYSSIA tokens</p>
+        <h2>{t("shop.title")}</h2>
+        <p>{t("shop.subtitle")}</p>
       </div>
 
       <div className="abs-balance-card">
@@ -172,7 +173,7 @@ export default function ShopScreen() {
             <img src="/abs-logo.svg" alt="ABS" width="100%" height="100%" />
           </div>
           <div>
-            <p className="abs-balance-label">My ABS Balance</p>
+            <p className="abs-balance-label">{t("shop.balance")}</p>
             <p className="abs-balance-value">
               {absBalance
                 ? (
@@ -204,8 +205,8 @@ export default function ShopScreen() {
               >
                 <div className="rc-top">
                   <div className="rc-name">
-                    <img src={cfg.icon} alt={cfg.label} className="rc-icon" />
-                    <span>{cfg.label}</span>
+                    <img src={cfg.icon} alt={cfg.name[lang]} className="rc-icon" />
+                    <span>{cfg.name[lang]}</span>
                   </div>
                   <div className={`rc-check ${isSelected ? "on" : ""}`}>
                     {isSelected && (
@@ -223,7 +224,9 @@ export default function ShopScreen() {
                   </div>
                 </div>
 
-                <div className="rc-hold">Available: {fmt(maxAmt)}g</div>
+                <div className="rc-hold">
+                  {t("shop.available", { amount: fmt(maxAmt) })}
+                </div>
 
                 <div className="rc-bar-bg">
                   <div
@@ -237,9 +240,13 @@ export default function ShopScreen() {
 
                 <div className="rc-bottom">
                   <span className="rc-token">
-                    {fmt(tokens)} Token{tokens !== 1 ? "s" : ""}
+                    {t(tokens !== 1 ? "shop.token.other" : "shop.token.one", {
+                      n: fmt(tokens),
+                    })}
                   </span>
-                  <span className="rc-ratio">{cfg.ratio} = 1 ABYSSIA</span>
+                  <span className="rc-ratio">
+                    {t("shop.ratio", { ratio: cfg.ratio })}
+                  </span>
                 </div>
 
                 {isSelected && (
@@ -268,7 +275,7 @@ export default function ShopScreen() {
                         handleMax(key);
                       }}
                     >
-                      MAX
+                      {t("shop.max")}
                     </button>
                   </div>
                 )}
@@ -279,21 +286,25 @@ export default function ShopScreen() {
 
         <div className="shop-summary">
           <div className="summary-row">
-            <span>Selected Resources</span>
+            <span>{t("shop.selected")}</span>
             <span>
-              {selectedCount} type{selectedCount !== 1 ? "s" : ""}
+              {t(selectedCount !== 1 ? "shop.type.other" : "shop.type.one", {
+                n: selectedCount,
+              })}
             </span>
           </div>
           <div className="summary-row bold">
-            <span>Total Estimated Tokens</span>
+            <span>{t("shop.totalEst")}</span>
             <span>{fmt(totalTokens)} ABYSSIA</span>
           </div>
         </div>
 
         {totalTokens > 0 && totalTokens < MIN_EXCHANGE_TOKENS && (
           <div className="min-token-notice">
-            ⚠️ Minimum {fmt(MIN_EXCHANGE_TOKENS)} ABYSSIA required to exchange.
-            Currently {fmt(totalTokens)} ABYSSIA selected.
+            {t("shop.minNotice", {
+              min: fmt(MIN_EXCHANGE_TOKENS),
+              n: fmt(totalTokens),
+            })}
           </div>
         )}
 
@@ -303,31 +314,37 @@ export default function ShopScreen() {
           onClick={handleExchange}
         >
           {isLoading
-            ? "Processing..."
+            ? t("shop.processing")
             : totalTokens >= MIN_EXCHANGE_TOKENS
-              ? `Exchange ${fmt(totalTokens)} ABYSSIA`
-              : `Minimum ${fmt(MIN_EXCHANGE_TOKENS)} ABYSSIA required`}
+              ? t("shop.exchangeBtn", { n: fmt(totalTokens) })
+              : t("shop.minBtn", { min: fmt(MIN_EXCHANGE_TOKENS) })}
         </button>
 
-        {result && <div className="exchange-result">{result}</div>}
+        {result && (
+          <div className="exchange-result">
+            {result.kind === "ok"
+              ? t("shop.resultOk", { n: fmt(result.tokens) })
+              : result.kind === "fail"
+                ? result.message || t("shop.resultFail")
+                : t("shop.resultServer")}
+          </div>
+        )}
 
         <div className="exchange-guide">
-          <div className="guide-title">Exchange Guide</div>
+          <div className="guide-title">{t("shop.guide")}</div>
           <ul className="guide-list">
-            <li>
-              Resources can only be exchanged in multiples of the exchange ratio
-            </li>
-            <li>Exchanged resources cannot be recovered</li>
-            <li>Tokens will be automatically sent to your connected wallet</li>
+            <li>{t("shop.guide1")}</li>
+            <li>{t("shop.guide2")}</li>
+            <li>{t("shop.guide3")}</li>
           </ul>
 
-          <div className="guide-ratio-title">Exchange Rate</div>
+          <div className="guide-ratio-title">{t("shop.rate")}</div>
           <div className="ratio-table">
             {RESOURCE_CONFIG.map(cfg => (
               <div className="ratio-row" key={cfg.key}>
                 <div className="ratio-left">
-                  <img src={cfg.icon} alt={cfg.label} className="ratio-icon" />
-                  <span className="ratio-label">{cfg.label}</span>
+                  <img src={cfg.icon} alt={cfg.name[lang]} className="ratio-icon" />
+                  <span className="ratio-label">{cfg.name[lang]}</span>
                 </div>
                 <div className="ratio-right">
                   <span className="ratio-amount">{cfg.ratio}g</span>

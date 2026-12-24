@@ -1,0 +1,168 @@
+// 번역 사전 — en 이 기준(키 타입), ko 는 같은 키를 모두 가져야 한다.
+// {name} 형태의 자리표시자는 t(key, { name: ... }) 로 치환된다.
+export const en = {
+  // 공통 / 헤더
+  "common.ok": "OK",
+  "header.myWallet": "My Wallet",
+  "header.connectWallet": "Connect Wallet",
+  "header.language": "Language",
+  "loading.sync": "Syncing data...",
+
+  // 탭바
+  "tab.mining": "Mining",
+  "tab.resources": "Resources",
+  "tab.ranking": "Ranking",
+  "tab.exchange": "Exchange",
+
+  // 채굴
+  "mining.title": "Deep-Sea Mining",
+  "mining.subtitle": "Mine rare resources at the deep-sea base!",
+  "mining.claim": "Claim",
+  "mining.claimAll": "Claim All",
+  "mining.claimBox": "Claim {name}",
+  "alert.login": "Please log in first!",
+  "alert.mining": "Mining...",
+  "alert.claimFail": "Failed to claim reward!",
+  "alert.server": "Failed to connect to server",
+  "alert.nothingToClaim": "Nothing to claim.",
+  "mining.claimAllHint": "Only completed boxes are claimed",
+  "modal.congrats": "Congratulations!",
+
+  // 자원 보유량
+  "res.title": "Resources",
+  "res.subtitle": "Your current deep-sea resources.",
+  "res.total": "Total Resource Value",
+  "res.info":
+    "Estimated ABS you would receive if all your resources were exchanged at the current exchange rates (fractions are rounded down).",
+  "res.infoLabel": "About the total value",
+
+  // 랭킹
+  "rank.title": "Ranking",
+  "rank.soon": "Coming soon",
+  "rank.soonDesc": "The ranking feature is being prepared. Stay tuned!",
+
+  // 교환소
+  "shop.title": "Resource Exchange",
+  "shop.subtitle": "Select resources to exchange for ABYSSIA tokens",
+  "shop.balance": "My ABS Balance",
+  "shop.available": "Available: {amount}g",
+  "shop.token.one": "{n} Token",
+  "shop.token.other": "{n} Tokens",
+  "shop.ratio": "{ratio} = 1 ABYSSIA",
+  "shop.max": "MAX",
+  "shop.selected": "Selected Resources",
+  "shop.type.one": "{n} type",
+  "shop.type.other": "{n} types",
+  "shop.totalEst": "Total Estimated Tokens",
+  "shop.minNotice":
+    "⚠️ Minimum {min} ABYSSIA required to exchange. Currently {n} ABYSSIA selected.",
+  "shop.processing": "Processing...",
+  "shop.exchangeBtn": "Exchange {n} ABYSSIA",
+  "shop.minBtn": "Minimum {min} ABYSSIA required",
+  "shop.resultOk": "{n} ABYSSIA exchanged successfully!",
+  "shop.resultFail": "Exchange failed",
+  "shop.resultServer": "Server connection failed",
+  "shop.toastTitle": "Exchange Complete!",
+  "shop.toastAmount": "+{n} ABYSSIA",
+  "shop.guide": "Exchange Guide",
+  "shop.guide1":
+    "Resources can only be exchanged in multiples of the exchange ratio",
+  "shop.guide2": "Exchanged resources cannot be recovered",
+  "shop.guide3": "Tokens will be automatically sent to your connected wallet",
+  "shop.rate": "Exchange Rate",
+  "ex.subtitle": "Exchange your resources for ABS!",
+  "ex.absHeld": "ABS Balance",
+  "ex.toAbs": "Resource → ABS",
+  "ex.toRes": "ABS → Resource",
+  "ex.soon": "Coming soon",
+  "ex.holding": "Holdings",
+  "ex.rate": "Rate",
+  "ex.amountLabel": "Amount to exchange",
+  "ex.held": "(held {amount})",
+  "ex.expected": "Estimated ABS",
+  "ex.btn": "Exchange",
+  "ex.prev": "Previous resource",
+  "ex.next": "Next resource",
+};
+
+export type DictKey = keyof typeof en;
+
+export const ko: Record<DictKey, string> = {
+  "common.ok": "확인",
+  "header.myWallet": "My Wallet",
+  "header.connectWallet": "지갑 연결",
+  "header.language": "언어",
+  "loading.sync": "데이터 동기화 중...",
+
+  "tab.mining": "채굴",
+  "tab.resources": "자원 보유량",
+  "tab.ranking": "랭킹",
+  "tab.exchange": "교환소",
+
+  "mining.title": "심해 자원 채굴",
+  "mining.subtitle": "심해 기지에서 희귀 자원을 채굴하세요!",
+  "mining.claim": "수령",
+  "mining.claimAll": "일괄 수령",
+  "mining.claimBox": "{name} 수령",
+  "alert.login": "먼저 로그인해 주세요!",
+  "alert.mining": "채굴 중입니다...",
+  "alert.claimFail": "보상 수령에 실패했습니다!",
+  "alert.server": "서버에 연결할 수 없습니다",
+  "alert.nothingToClaim": "수령할 보상이 없습니다.",
+  "mining.claimAllHint": "완료된 박스만 수령됩니다",
+  "modal.congrats": "축하합니다!",
+
+  "res.title": "자원 보유량",
+  "res.subtitle": "현재 보유 중인 심해 자원입니다.",
+  "res.total": "총 자원 가치 환산",
+  "res.info":
+    "보유한 모든 자원을 현재 교환 비율로 교환했을 때 받을 수 있는 ABS의 예상 수량입니다 (소수점 이하 내림).",
+  "res.infoLabel": "총 자원 가치 안내",
+
+  "rank.title": "랭킹",
+  "rank.soon": "준비 중입니다",
+  "rank.soonDesc": "랭킹 기능을 준비하고 있어요. 조금만 기다려 주세요!",
+
+  "shop.title": "교환소",
+  "shop.subtitle": "ABYSSIA 토큰으로 교환할 자원을 선택하세요",
+  "shop.balance": "내 ABS 잔액",
+  "shop.available": "보유: {amount}g",
+  "shop.token.one": "{n} 토큰",
+  "shop.token.other": "{n} 토큰",
+  "shop.ratio": "{ratio} = 1 ABYSSIA",
+  "shop.max": "최대",
+  "shop.selected": "선택한 자원",
+  "shop.type.one": "{n}종",
+  "shop.type.other": "{n}종",
+  "shop.totalEst": "예상 교환 토큰",
+  "shop.minNotice":
+    "⚠️ 교환하려면 최소 {min} ABYSSIA가 필요합니다. 현재 {n} ABYSSIA 선택됨.",
+  "shop.processing": "처리 중...",
+  "shop.exchangeBtn": "{n} ABYSSIA 교환",
+  "shop.minBtn": "최소 {min} ABYSSIA 필요",
+  "shop.resultOk": "{n} ABYSSIA 교환이 완료되었습니다!",
+  "shop.resultFail": "교환에 실패했습니다",
+  "shop.resultServer": "서버 연결에 실패했습니다",
+  "shop.toastTitle": "교환 완료!",
+  "shop.toastAmount": "+{n} ABYSSIA",
+  "shop.guide": "교환 안내",
+  "shop.guide1": "자원은 교환 비율의 배수 단위로만 교환할 수 있습니다",
+  "shop.guide2": "교환한 자원은 되돌릴 수 없습니다",
+  "shop.guide3": "토큰은 연결된 지갑으로 자동 전송됩니다",
+  "shop.rate": "교환 비율",
+  "ex.subtitle": "보유한 자원을 ABS로 교환하세요!",
+  "ex.absHeld": "보유 ABS",
+  "ex.toAbs": "자원 → ABS",
+  "ex.toRes": "ABS → 자원",
+  "ex.soon": "준비 중",
+  "ex.holding": "보유량",
+  "ex.rate": "교환비율",
+  "ex.amountLabel": "교환할 수량",
+  "ex.held": "(보유 {amount})",
+  "ex.expected": "예상 수령량",
+  "ex.btn": "교환하기",
+  "ex.prev": "이전 자원",
+  "ex.next": "다음 자원",
+};
+
+export const dicts = { en, ko };

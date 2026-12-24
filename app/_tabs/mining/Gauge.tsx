@@ -1,10 +1,19 @@
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import { useGameStore } from "@/store/useGameStore";
 
-const Gauge = memo(
-  ({ startTime, duration }: { startTime: number; duration: number }) => {
+// 진행률 텍스트(+ 우측 슬롯) 한 줄과 그 아래 얇은 진행 바를 그린다
+const Gauge = memo(function Gauge({
+    startTime,
+    duration,
+    children,
+  }: {
+    startTime: number;
+    duration: number;
+    /** 퍼센트 텍스트 오른쪽에 붙일 요소 (수령 버튼 등) */
+    children?: ReactNode;
+  }) {
     const serverTimeOffset = useGameStore(state => state.serverTimeOffset);
     const [now, setNow] = useState(() => Date.now() + serverTimeOffset);
 
@@ -41,10 +50,15 @@ const Gauge = memo(
     const prog = startTime ? Math.min((passed / duration) * 100, 100) : 0;
 
     return (
-      <div className="gauge-container">
-        <div className="gauge-fill" style={{ width: `${prog}%` }} />
-        <span className="gauge-text">{Math.floor(prog)}%</span>
-      </div>
+      <>
+        <div className="box-row">
+          <span className="box-pct">{Math.floor(prog)}%</span>
+          {children}
+        </div>
+        <div className="box-bar">
+          <div className="box-bar-fill" style={{ width: `${prog}%` }} />
+        </div>
+      </>
     );
   },
 );

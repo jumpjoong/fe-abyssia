@@ -1,0 +1,94 @@
+// =============================================================
+// 디자인 토큰 (Sass 변수)
+// - 빌드 타임에 값이 확정되는 것만 여기에 둔다.
+// - JS/런타임에서 바뀌는 값(--capsule-w, --gx 등)은 CSS 커스텀 프로퍼티로 유지.
+// =============================================================
+@use "sass:map";
+
+// ── 색상: 시안/틸 팔레트 ──
+$teal: #3fe6ff;
+$teal-soft: #6dffe4;
+$mint: #8bffea; // 버튼 그라디언트 상단
+$mint-deep: #4fe3cc; // 버튼 그라디언트 하단
+$cyan-deep: #2cc8ff; // 진행 바 시작색
+$teal-edge: #2fc9d9; // 육각 버튼 테두리 하단
+$ice: #dff4ff; // 보조 텍스트
+$ice-bright: #e8fbff;
+$on-mint: #04202a; // 민트 버튼 위 글자색
+
+// ── 색상: 네이비 배경 ──
+$navy-board: #04101c; // 게임 본체 배경
+$navy-panel: #061220; // 패널 기본색 (rgba 베이스)
+$navy-tabbar: #070e1a; // 탭바 (rgba 베이스)
+$navy-select: #0a1626; // select option 배경
+$navy-modal: #0b1a2a; // 보상 모달 배경
+$navy-popover: #030c16; // 정보 팝오버 (rgba 베이스)
+
+$white: #fff;
+$black: #000;
+$tab-text: #cfd8e3;
+
+// ── 색상: 패널/테두리 (:root 커스텀 프로퍼티의 원본 값) ──
+$panel-bg: rgba($navy-panel, 0.62);
+$panel-border: rgba($teal, 0.28);
+
+// ── 색상: 상점 화면 (블루 계열) ──
+$shop-surface: #111827;
+$shop-surface-selected: #0f1f35;
+$shop-surface-deep: #0a0f1e;
+$shop-border: #1e3a5f;
+$shop-border-soft: #2a4a6a;
+$shop-blue: #3b82f6;
+$shop-text: #e8f0ff;
+$shop-text-soft: #c8d8f0;
+$shop-sub: #5a7aaa;
+$shop-muted: #4a6a8a;
+$shop-dim: #3a5a7a;
+$shop-disabled-bg: #1a2a3a;
+$shop-warn: #f59e0b;
+
+// ── :root 커스텀 프로퍼티를 참조하는 값 (런타임 테마 교체 가능) ──
+$cv-teal: var(--teal);
+$cv-teal-soft: var(--teal-soft);
+$cv-panel-bg: var(--panel-bg);
+$cv-panel-border: var(--panel-border);
+$cv-tab-h: var(--tab-h);
+
+// ── 둥근 모서리 ──
+$radius-xs: 4px;
+$radius-sm: 8px;
+$radius-md: 10px;
+$radius-lg: 16px;
+$radius-xl: 18px; // 큰 패널
+
+// ── z-index 스케일 ──
+$z-bg: 0; // 공유 배경
+$z-content: 1; // 스크롤 영역 / 본문
+$z-app-header: 10; // 앱 상단 헤더
+$z-header: 100; // 고정 크롬(탭바)
+$z-modal: 500; // 보상 모달
+$z-confetti: 1000; // 폭죽 캔버스
+$z-appkit: 9999; // AppKit 모달 / 토스트 (항상 최상단)
+
+// ── 브레이크포인트 (max-width) ──
+$breakpoints: (
+  tiny: 300px, // 초소형: 썸네일 2줄 등 극단적 축소 단계
+  xs: 320px,
+  sm: 360px,
+  shop: 380px, // 상점 화면 전용 단계
+  md: 390px,
+);
+
+// ── 폰트 스택 (현재 전역 폰트는 layout 에서 지정 — 참조용 토큰) ──
+$font-stack: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+// ── 헬퍼 함수 ──
+// 틸 색상 + 알파 → rgba(63, 230, 255, $alpha)
+@function teal($alpha) {
+  @return rgba($teal, $alpha);
+}
+
+// 브레이크포인트 키 → px 값
+@function bp($key) {
+  @return map.get($breakpoints, $key);
+}
