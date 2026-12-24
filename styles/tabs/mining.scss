@@ -69,17 +69,21 @@ canvas {
   justify-content: center;
   padding: 0 32px;
   text-align: center;
-  background: rgba(4, 16, 30, 0.82);
+  background: rgba(4, 16, 30, 0.38);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 
   h2 {
     margin: 0;
     color: #fff;
     font-size: 22px;
     font-weight: 800;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
   }
 
   p {
     margin: 8px 0 0;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
     font-size: 14px;
     color: $ice;
   }
@@ -174,8 +178,9 @@ canvas {
   font-weight: 800;
   line-height: 1.2;
   color: $on-mint;
-  @include mint-gradient;
-  box-shadow: 0 0 8px rgba($teal-soft, 0.5);
+  background: linear-gradient(180deg, #d4fff6, #5dfbe0);
+  box-shadow: 0 0 12px rgba(109, 255, 228, 0.95), 0 0 22px rgba(63, 230, 255, 0.55);
+  animation: claim-pill-glow 1.6s ease-in-out infinite;
   cursor: pointer;
   font-family: inherit;
   // 완료되어 활성화될 때 부드럽게 켜지도록
@@ -191,15 +196,17 @@ canvas {
 
   // 미완료: 어둡고 흐릿하게 (글로우 없음)
   &:disabled {
-    background: rgba($navy-panel, 0.7);
-    border-color: teal(0.25);
-    color: rgba($white, 0.4);
-    box-shadow: none;
+    background: linear-gradient(180deg, #3d6f86, #2b536a);
+    border-color: teal(0.7);
+    color: rgba($white, 0.92);
+    box-shadow: 0 0 6px teal(0.35);
+    animation: none;
     cursor: not-allowed;
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+    animation: none;
   }
 
   @include respond-to(sm) {
@@ -214,11 +221,21 @@ canvas {
   }
 }
 
+@keyframes claim-pill-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.15);
+  }
+}
+
 .box-bar {
   width: 88%;
   height: 6px;
   margin-top: 3px;
-  background: rgba($white, 0.12);
+  background: rgba($white, 0.26);
   border-radius: $radius-xs;
   overflow: hidden;
 }
@@ -226,8 +243,8 @@ canvas {
 .box-bar-fill {
   height: 100%;
   border-radius: $radius-xs;
-  background: linear-gradient(90deg, $cyan-deep, $teal);
-  box-shadow: 0 0 8px teal(0.7);
+  background: linear-gradient(90deg, #19d2ff, #7dfcff);
+  box-shadow: 0 0 12px rgba(94, 240, 255, 0.95), 0 0 4px #b8feff;
   transition: width 0.3s ease-out;
 }
 
@@ -285,11 +302,11 @@ canvas {
 
   &:disabled {
     cursor: not-allowed;
-    color: rgba($white, 0.45);
-    background: linear-gradient(180deg, #4b6670, #34505a);
+    color: rgba($white, 0.85);
+    background: linear-gradient(180deg, #6f98a6, #4f7886);
 
     .claim-all-icon {
-      color: rgba($white, 0.35);
+      color: rgba($white, 0.8);
     }
   }
 }
