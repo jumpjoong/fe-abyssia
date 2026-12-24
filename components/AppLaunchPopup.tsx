@@ -3,6 +3,11 @@
 import { useEffect, useState } from "react";
 
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.abyssia";
+// 안드로이드 크롬 등: 앱이 설치돼 있으면 앱 실행, 없으면 플레이 스토어로 이동
+const ANDROID_INTENT_URL =
+  "intent://#Intent;scheme=abyssia;package=com.abyssia;S.browser_fallback_url=" +
+  encodeURIComponent(PLAY_URL) +
+  ";end";
 const POPUP_IMG = "/app-launch-popup-1224.jpg";
 // 이미지(1216x1293) 대비 % 좌표
 const AREAS = {
@@ -24,8 +29,14 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
   const close = () => setDismissed(true);
 
   const download = () => {
-    window.open(PLAY_URL, "_blank", "noopener,noreferrer");
     close();
+    if (/Android/i.test(navigator.userAgent)) {
+      // 같은 탭에서 이동해야 앱 실행(없으면 스토어 이동)이 동작한다
+      window.location.href = ANDROID_INTENT_URL;
+      return;
+    }
+    // iOS 앱은 아직 앱스토어 미공개라 그 외 기기는 기존처럼 플레이 스토어를 연다
+    window.open(PLAY_URL, "_blank", "noopener,noreferrer");
   };
 
   useEffect(() => {
@@ -81,7 +92,7 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
           />
           <button
             type="button"
-            aria-label="Google Play에서 ABYSSIA 다운로드"
+            aria-label="ABYSSIA 앱 열기 또는 다운로드"
             onClick={download}
             style={area(AREAS.download)}
           />
