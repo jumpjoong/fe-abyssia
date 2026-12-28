@@ -2,17 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const PLAY_URL = "https://play.google.com/store/apps/details?id=com.abyssia";
-// 안드로이드 크롬 등: 앱이 설치돼 있으면 앱 실행, 없으면 플레이 스토어로 이동
-const ANDROID_INTENT_URL =
-  "intent://#Intent;scheme=abyssia;package=com.abyssia;S.browser_fallback_url=" +
-  encodeURIComponent(PLAY_URL) +
-  ";end";
-const POPUP_IMG = "/app-launch-popup-1224.jpg";
-// 이미지(1216x1293) 대비 % 좌표
-const AREAS = {
-  download: { left: "37.5%", top: "66.5%", width: "57.5%", height: "10.3%" },
-} as const;
+const POPUP_IMG = "/app-launch-popup-1228.jpg";
 
 export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }) {
   const [dismissed, setDismissed] = useState(false);
@@ -28,17 +18,6 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
 
   const close = () => setDismissed(true);
 
-  const download = () => {
-    close();
-    if (/Android/i.test(navigator.userAgent)) {
-      // 같은 탭에서 이동해야 앱 실행(없으면 스토어 이동)이 동작한다
-      window.location.href = ANDROID_INTENT_URL;
-      return;
-    }
-    // iOS 앱은 아직 앱스토어 미공개라 그 외 기기는 기존처럼 플레이 스토어를 연다
-    window.open(PLAY_URL, "_blank", "noopener,noreferrer");
-  };
-
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -49,15 +28,6 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
   }, [open]);
 
   if (!open) return null;
-
-  const area = (a: (typeof AREAS)[keyof typeof AREAS]): React.CSSProperties => ({
-    position: "absolute",
-    ...a,
-    background: "transparent",
-    border: 0,
-    padding: 0,
-    cursor: "pointer",
-  });
 
   return (
     <div
@@ -75,26 +45,20 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="ABYSSIA 앱 정식 런칭 및 서비스 변경 안내"
+        aria-label="ABYSSIA 구글 로그인 긴급 공지"
         onClick={(e) => e.stopPropagation()}
         style={{
           position: "relative",
-          width: "min(92vw, 480px, calc(82vh * 1216 / 1293))",
+          width: "min(92vw, 480px, calc(82vh * 1230 / 1278))",
         }}
       >
         <div style={{ position: "relative" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={POPUP_IMG}
-            alt="ABYSSIA 앱 정식 런칭 및 서비스 변경 안내"
+            alt="ABYSSIA 구글 로그인 긴급 공지"
             draggable={false}
             style={{ display: "block", width: "100%", height: "auto", borderRadius: 16 }}
-          />
-          <button
-            type="button"
-            aria-label="ABYSSIA 앱 열기 또는 다운로드"
-            onClick={download}
-            style={area(AREAS.download)}
           />
           <button
             type="button"
