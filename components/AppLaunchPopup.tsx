@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const POPUP_IMG = "/app-launch-popup-1228.jpg";
+const POPUP_IMG = "/app-launch-popup-1229.jpg";
 
 export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }) {
   const [dismissed, setDismissed] = useState(false);
