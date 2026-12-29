@@ -37,10 +37,8 @@ createAppKit({
     emailShowWallets: true, // 이메일 가입 시 지갑 UI 표시
   },
   // -------------------
-  // 지갑 목록: Klip(카카오 클립) · MetaMask 만 노출
-  includeWalletIds: [KLIP_ID, METAMASK_ID],
+  // 지갑 목록: Klip(카카오 클립) · MetaMask 상단 고정, 나머지 지갑도 노출
   featuredWalletIds: [KLIP_ID, METAMASK_ID],
-  allWallets: "HIDE", // "모든 지갑" 버튼 숨김
   enableCoinbase: false, // Coinbase 기본 커넥터 숨김
 });
 

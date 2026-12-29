@@ -2,7 +2,23 @@
 
 import { useEffect, useState } from "react";
 
-const POPUP_IMG = "/app-launch-popup-1229.jpg";
+const POPUP_IMG = "/app-launch-popup-1230b.jpg";
+const PLAY_URL = "https://play.google.com/store/apps/details?id=com.abyssia";
+// 이미지(1254x1254) 대비 % 좌표 — 원본에서 버튼 위치를 측정
+const AREAS = {
+  start: { left: "22.3%", top: "76.4%", width: "55.2%", height: "6.6%" },
+  download: { left: "22.9%", top: "84.6%", width: "53.8%", height: "8.2%" },
+} as const;
+const area = (a: (typeof AREAS)[keyof typeof AREAS]): React.CSSProperties => ({
+  position: "absolute",
+  ...a,
+  display: "block",
+  background: "transparent",
+  border: 0,
+  padding: 0,
+  borderRadius: 999,
+  cursor: "pointer",
+});
 
 export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }) {
   const [dismissed, setDismissed] = useState(false);
@@ -45,20 +61,34 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="ABYSSIA 구글 로그인 긴급 공지"
+        aria-label="ABYSSIA 구글 로그인 복구 완료 안내 및 Google Play 앱 다운로드"
         onClick={(e) => e.stopPropagation()}
         style={{
           position: "relative",
-          width: "min(92vw, 480px, calc(82vh * 1230 / 1278))",
+          width: "min(92vw, 480px, calc(82vh * 1254 / 1254))",
         }}
       >
         <div style={{ position: "relative" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={POPUP_IMG}
-            alt="ABYSSIA 구글 로그인 긴급 공지"
+            alt="ABYSSIA 구글 로그인 복구 완료 안내 및 Google Play 앱 다운로드"
             draggable={false}
             style={{ display: "block", width: "100%", height: "auto", borderRadius: 16 }}
+          />
+          <button
+            type="button"
+            aria-label="지금 바로 ABYSSIA 이용하기"
+            onClick={close}
+            style={area(AREAS.start)}
+          />
+          <a
+            href={PLAY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Google Play에서 ABYSSIA 앱 다운로드하기"
+            onClick={close}
+            style={area(AREAS.download)}
           />
           <button
             type="button"
@@ -74,18 +104,6 @@ export default function AppLaunchPopup({ enabled = true }: { enabled?: boolean }
             ✕
           </button>
         </div>
-        {/* 숨김 기간 없이 팝업만 닫음 */}
-        <button
-          type="button"
-          onClick={close}
-          style={{
-            display: "block", margin: "12px auto 0", background: "transparent",
-            border: 0, color: "rgba(255,255,255,0.85)", fontSize: 15,
-            textDecoration: "underline", cursor: "pointer",
-          }}
-        >
-          나중에 보기
-        </button>
       </div>
     </div>
   );

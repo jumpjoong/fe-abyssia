@@ -5,7 +5,8 @@ import { useAppKitAccount } from "@reown/appkit/react";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import { useBalance } from "wagmi";
 import dynamic from "next/dynamic";
-import MiningScreen from "@/app/_tabs/mining/MiningScreen";
+// 숨김(2026-12-30): 채굴 탭 — 웹 작업 재개 시 주석 해제
+// import MiningScreen from "@/app/_tabs/mining/MiningScreen";
 import ExchangeScreen from "@/app/_tabs/exchange/ExchangeScreen";
 import AppHeader from "@/components/AppHeader";
 import AppLaunchPopup from "@/components/AppLaunchPopup";
@@ -39,13 +40,24 @@ const BubbleAnimation = dynamic(() => import("@/components/BubbleAnimation"), {
 export default function App() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const [currentTab, setCurrentTab] = useState<TabId>("HOME");
+  const [currentTab, setCurrentTab] = useState<TabId>("SHOP");
   const [showIntro, setShowIntro] = useState(true);
 
   const { t, lang } = useT();
   const hydrateLang = useLangStore((s) => s.hydrateLang);
 
-  const { isConnected, address, status } = useAppKitAccount();
+  const { isConnected, address, status, embeddedWalletInfo } =
+    useAppKitAccount();
+  // 소셜/이메일 로그인일 때만 값이 있다 (외부 지갑은 undefined → 보내지 않음)
+  const email = embeddedWalletInfo?.user?.email || undefined;
+  const emailRef = useRef(email);
+  useEffect(() => {
+    emailRef.current = email;
+  }, [email]);
+  // 이메일을 이미 보낸(또는 보내는 중인) 지갑 주소 (소문자)
+  const emailSentRef = useRef<string | null>(null);
+  // 로그인 성공한 지갑 주소 (소문자)
+  const [loginDoneKey, setLoginDoneKey] = useState<string | null>(null);
   //상점 컴포넌트에서 작성할 시 데이터를 바로 안 가져와서 맨 처음 컴포넌트에서 적용
   useBalance({
     address: address as `0x${string}`,
@@ -150,14 +162,18 @@ export default function App() {
       (async () => {
         try {
           const fingerprintId = await fingerprintIdRef.current;
+          const loginEmail = emailRef.current;
+          if (loginEmail) emailSentRef.current = key;
           const res = await apiPost("/api/game/login", {
             wallet,
             fingerprintId,
             referralCode,
+            ...(loginEmail ? { email: loginEmail } : {}),
           });
           const data = await res.json();
           if (!res.ok) throw new Error("login");
           if (isStale()) return;
+          setLoginDoneKey(key);
 
           setServerTimeOffset(data.serverNow - Date.now());
           setStartTimes(data.startTimes);
@@ -173,6 +189,7 @@ export default function App() {
       })();
     } else if (status === "disconnected") {
       loggedAddressRef.current = null;
+      emailSentRef.current = null;
       setStartTimes([]);
       setResources({ ...EMPTY_RESOURCES });
       setServerTimeOffset(0);
@@ -188,6 +205,25 @@ export default function App() {
     setIsLoading,
     setIsDataLoaded,
   ]);
+
+  // embeddedWalletInfo 가 로그인 뒤에 채워진 경우: 이메일만 한 번 더 보낸다.
+  // 서버는 기존 유저면 active/email 만 갱신한다 (리퍼럴·가입 제한 등은 신규 가입 때만).
+  // 응답은 화면 상태에 반영하지 않는다 (첫 로그인 결과 유지).
+  useEffect(() => {
+    if (status !== "connected" || !address || !email) return;
+    const key = address.toLowerCase();
+    if (loginDoneKey !== key) return; // 첫 로그인이 끝난 뒤에만
+    if (emailSentRef.current === key) return; // 지갑당 한 번
+    emailSentRef.current = key;
+    (async () => {
+      try {
+        const fingerprintId = await fingerprintIdRef.current;
+        await apiPost("/api/game/login", { wallet: address, fingerprintId, email });
+      } catch {
+        // 참고용 값이라 실패해도 무시
+      }
+    })();
+  }, [status, address, email, loginDoneKey]);
 
   // 브라우저 닫기/새로고침 시 sendBeacon
   useEffect(() => {
@@ -252,9 +288,10 @@ export default function App() {
           <main className="screen-scroll">
             {isConnected && isLoading ? (
               <div className="loading-screen">{t("loading.sync")}</div>
-            ) : currentTab === "HOME" ? (
+            ) : /* 숨김(2026-12-30): 채굴 탭 — 웹 작업 재개 시 주석 해제
+            currentTab === "HOME" ? (
               <MiningScreen />
-            ) : currentTab === "RESOURCES" ? (
+            ) : */ currentTab === "RESOURCES" ? (
               <ResourcesScreen />
             ) : /* 숨김(2026-11-25): 랭킹 탭 — 웹 작업 재개 시 주석 해제
             currentTab === "RANKING" ? (

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/react";
 import Link from "next/link";
+import CopyAddress from "@/components/CopyAddress";
 import "./account-delete.css";
 
 // ★ 배포 전 실제 값으로 교체하세요.
@@ -68,6 +69,7 @@ const T = {
     connectHint: "계정 확인을 위해 지갑을 연결해 주세요. (연결만으로는 삭제되지 않습니다)",
     connect: "지갑 연결",
     walletLabel: "삭제할 계정(연결된 지갑)",
+    copyLabels: { copy: "주소 복사", copied: "복사됨", failed: "복사에 실패했어요. 아래 주소를 길게 눌러 직접 복사해 주세요" },
     agree: `위 내용을 확인했으며, ${L.graceDays}일 후 보유 자원과 채굴 정보가 영구 삭제되는 것에 동의합니다.`,
     submit: "계정 삭제 요청",
     submitting: "요청 중...",
@@ -98,6 +100,7 @@ const T = {
     connectHint: "Connect your wallet to verify the account. (Connecting alone does not delete anything.)",
     connect: "Connect wallet",
     walletLabel: "Account to delete (connected wallet)",
+    copyLabels: { copy: "Copy address", copied: "Copied", failed: "Copy failed. Long-press the address below to copy it." },
     agree: `I have read the above and agree that my resources and mining data will be permanently deleted after ${L.graceDays} days.`,
     submit: "Request account deletion",
     submitting: "Requesting...",
@@ -121,7 +124,6 @@ const noopSub = () => () => {};
 const useMounted = () =>
   useSyncExternalStore(noopSub, () => true, () => false);
 
-const mask = (a: string) => `${a.slice(0, 6)}...${a.slice(-4)}`;
 
 function fmtDate(ms: number) {
   const d = new Date(ms);
@@ -217,7 +219,7 @@ export default function AccountDeletePage() {
       <div className="ad-del-card">
         {done ? (
           <>
-            {walletShown && <p className="ad-del-wallet">{mask(walletShown)}</p>}
+            {walletShown && <CopyAddress className="ad-del-wallet" address={walletShown} labels={t.copyLabels} />}
             <p className="ad-del-msg ok" role="status">
               {t.done(fmtDate(result.purgeAt))}
             </p>
@@ -240,7 +242,7 @@ export default function AccountDeletePage() {
         ) : (
           <>
             <p className="ad-meta">{t.walletLabel}</p>
-            <p className="ad-del-wallet">{mask(address)}</p>
+            <CopyAddress className="ad-del-wallet" address={address} labels={t.copyLabels} />
             <label className="ad-del-check">
               <input
                 type="checkbox"
@@ -276,7 +278,7 @@ export default function AccountDeletePage() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="ad-del-title">{t.confirmTitle}</h2>
-            {address && <p className="ad-del-wallet">{mask(address)}</p>}
+            {address && <CopyAddress className="ad-del-wallet" address={address} labels={t.copyLabels} />}
             <p>{t.confirmBody}</p>
             <div className="ad-del-actions">
               <button
